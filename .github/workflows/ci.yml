@@ -1,0 +1,74 @@
+# CI: runs every test suite on each push and pull request to main.
+# Free for public repositories on GitHub-hosted runners.
+# This workflow only tests code. It does not deploy anything: GitHub Pages is
+# served straight from the main branch, and Render deploys the server itself.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Least privilege: the jobs only need to read the repository.
+permissions:
+  contents: read
+
+# If you push again while a run for the same branch or PR is still going,
+# cancel the old run so only the newest commit is tested.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# The three jobs below run in parallel. Any failing command fails its job.
+jobs:
+  client:
+    name: Client tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # Node 22 matches NODE_VERSION in render.yaml.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Client tests use only Node built-ins, so there is nothing to install.
+      - name: Run client tests
+        run: node --test tests/
+
+  server:
+    name: Server tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Full checkout: the server requires ../../stats.js and ../../words.js
+      # from the repo root.
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          # Caches the npm download cache, keyed on the server lockfile.
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      # npm ci installs exactly what the lockfile says (dev deps included,
+      # because the tests need socket.io-client).
+      - name: Install server dependencies
+        run: npm ci --prefix server
+      # Rooms are in memory, so no Redis or Postgres services are needed.
+      - name: Run server tests
+        run: npm test --prefix server
+
+  spec-trace:
+    name: Spec trace
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Checks that every active requirement in a spec marked
+      # "Trace: required" is named by a test in tests/ or server/test/.
+      # Uses only Node built-ins; --strict exits 1 on any gap.
+      - name: Check spec traceability
+        run: node scripts/spec-trace.js --strict

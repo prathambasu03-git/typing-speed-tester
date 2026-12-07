@@ -1,5 +1,7 @@
 # Typing Speed Tester
 
+[![CI](https://github.com/prathambasu03-git/typing-speed-tester/actions/workflows/ci.yml/badge.svg)](https://github.com/prathambasu03-git/typing-speed-tester/actions/workflows/ci.yml)
+
 A keyboard-first typing speed test built with vanilla HTML, CSS and JavaScript, plus a real-time race mode (beta) for 2 to 4 players in private rooms, backed by a small Node.js and Socket.io server. The browser app has no frameworks, no build step and no dependencies. It comes with 972 client tests and 411 server tests, all run with Node's built-in test runner.
 
 **Racing alone?** Press **Multiplayer**, create a room, copy the invite link and open it in a second tab to race yourself.
@@ -303,9 +305,10 @@ Multiplayer is being built in milestones:
 - **M1:** one room races end to end ✓
 - **Deploy:** the game server on Render's free tier ([`render.yaml`](render.yaml), [`docs/DEPLOY.md`](docs/DEPLOY.md)) ✓
 - **M2:** lobby and room codes ✓
+- **CI:** GitHub Actions runs both test suites and the spec trace check on every push and pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) ✓
 - **M3:** server-side anti-cheat
 - **M4:** saved results and a leaderboard
-- **Later:** Docker Compose and GitHub Actions CI
+- **Later:** Docker Compose
 
 Other ideas:
 
