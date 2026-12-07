@@ -7,7 +7,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { setup, sleep, eventually, FIXED_PASSAGE, UNUSED_CODE } = require('./helpers');
+const { setup, sleep, eventually, FIXED_PASSAGE, UNUSED_CODE } = require('../test-helpers/helpers');
 const { createMemoryRoomStore } = require('../src/roomStore');
 const { isValidRoomCode } = require('../src/roomCode');
 

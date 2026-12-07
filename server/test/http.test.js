@@ -5,7 +5,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { setup, sleep } = require('./helpers');
+const { setup, sleep } = require('../test-helpers/helpers');
 
 const PAGES = 'https://prathambasu03-git.github.io';
 

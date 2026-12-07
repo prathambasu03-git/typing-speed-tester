@@ -8,7 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
-const { setup, sleep, eventually, FIXED_PASSAGE } = require('./helpers');
+const { setup, sleep, eventually, FIXED_PASSAGE } = require('../test-helpers/helpers');
 const { createMemoryRoomStore } = require('../src/roomStore');
 const { PASSAGE_WORD_COUNT } = require('../src/constants');
 
