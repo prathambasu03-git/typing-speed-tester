@@ -16,7 +16,11 @@ services:
     # node directly (not npm start) so Render's SIGTERM reaches the shutdown handler.
     startCommand: node server/src/index.js
     healthCheckPath: /health
-    autoDeploy: true
+    # Deploy a new commit on main only after its GitHub checks (the CI workflow
+    # in .github/workflows/ci.yml) pass. If CI fails, Render skips the deploy.
+    # Replaces the legacy autoDeploy: true. Takes effect on an existing service
+    # only after the Blueprint syncs (see docs/DEPLOY.md, section 10).
+    autoDeployTrigger: checksPass
     # Only redeploy when server code or the shared files change.
     buildFilter:
       paths:
@@ -25,6 +29,7 @@ services:
         - words.js
       ignoredPaths:
         - server/test/**
+        - server/test-helpers/**
     # PORT is not listed: Render sets it and server/src/config.js reads it.
     envVars:
       # Pins Node 22 LTS (Render reads this before .nvmrc or package.json engines).

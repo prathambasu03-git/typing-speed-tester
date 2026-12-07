@@ -92,8 +92,8 @@ replace them.
 | Start Command | `node server/src/index.js` |
 | Instance Type | `Free` |
 | Health Check Path | `/health` (under **Advanced**) |
-| Auto-Deploy | `On Commit` (Yes) |
-| Build Filters (optional, under **Advanced** or later in **Settings**) | Included paths: `server/**`, `stats.js`, `words.js`. Ignored paths: `server/test/**` |
+| Auto-Deploy | `After CI Checks Pass` (see section 10) |
+| Build Filters (optional, under **Advanced** or later in **Settings**) | Included paths: `server/**`, `stats.js`, `words.js`. Ignored paths: `server/test/**`, `server/test-helpers/**` |
 
 Environment variables (**Environment** section, **Add Environment Variable**):
 
@@ -277,9 +277,18 @@ the default), and the **Events** tab shows failed builds and health checks.
 ## 10. Redeploys and changing environment variables
 
 - **Automatic redeploys:** every push to `main` that changes `server/**`
-  (except `server/test/**`), `stats.js` or `words.js` redeploys the server.
-  Pushes that only change the client, tests or docs do not, so live rooms are
-  not dropped for nothing.
+  (except `server/test/**` and `server/test-helpers/**`), `stats.js` or
+  `words.js` redeploys the server. Pushes that only change the client, tests
+  or docs do not, so live rooms are not dropped for nothing.
+- **Deploys wait for CI:** `render.yaml` sets `autoDeployTrigger: checksPass`,
+  so Render deploys a commit only after its GitHub checks (the `CI` workflow:
+  client tests, server tests, spec trace) pass. If CI fails, there is no
+  deploy; fix the failure and push again.
+  - **One-time step after this change is pushed:** an existing service picks
+    up the new setting only when the Blueprint syncs. In the Render dashboard
+    open **Blueprints** → your blueprint → **Manual Sync** (or wait for its
+    automatic sync). Alternatively, open the service → **Settings** →
+    **Auto-Deploy** and choose **After CI Checks Pass**.
 - **Manual redeploy:** service page → **Manual Deploy** → **Deploy latest
   commit**.
 - **Changing an environment variable:** service page → **Environment** → edit

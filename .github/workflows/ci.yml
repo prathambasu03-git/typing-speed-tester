@@ -14,11 +14,16 @@ on:
 permissions:
   contents: read
 
-# If you push again while a run for the same branch or PR is still going,
-# cancel the old run so only the newest commit is tested.
+# Pull requests: a new push to the PR cancels its older, still-running run, so
+# only the newest commit is tested (the group is the PR's ref).
+# Pushes to main: every commit gets its own group (its SHA), so no run is ever
+# cancelled or dropped. Render waits for these checks before deploying
+# (autoDeployTrigger: checksPass in render.yaml). A shared group would not be
+# enough even without cancelling, because GitHub keeps only one pending run per
+# group and drops the older pending ones.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The three jobs below run in parallel. Any failing command fails its job.
 jobs:
