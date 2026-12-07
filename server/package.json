@@ -18,5 +18,10 @@
   },
   "devDependencies": {
     "socket.io-client": "^4.8.1"
+  },
+  "overrides": {
+    "engine.io-client": {
+      "ws": "8.23.0"
+    }
   }
 }
