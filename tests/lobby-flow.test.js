@@ -5,7 +5,7 @@
  * sitting out, Race again, the lobby warning, copying the invite link and
  * entry errors. script.js runs in the fake DOM (tests/helpers/load-script.js)
  * with a fake Socket.io `io` (tests/helpers/mp-harness.js).
- * Run from the repo root with:  node --test tests/
+ * Run from the repo root: see "Run the tests" in README.md.
  */
 
 const { describe, it } = require('node:test');

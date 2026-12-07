@@ -190,10 +190,10 @@ Open the link in up to four windows to try a full room, or close the host's wind
 
 ## Run the tests
 
-Client tests need Node 18 or later (`describe` and `it` from `node:test` need 18.7+). There is nothing to install.
+Client tests need Node 22 (the LTS that CI uses) or later, because glob patterns in `node --test` need Node 21+. There is nothing to install. Run this from the repository root; keep the quotes so Node expands the glob itself, the same way in bash, PowerShell and cmd.
 
 ```bash
-node --test tests/
+node --test "tests/**/*.test.js"
 ```
 
 Server tests need Node 20.12 or later and the server dependencies:

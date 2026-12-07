@@ -3,7 +3,7 @@
 /*
  * Tests for the Node export of words.js (used by the multiplayer server).
  * The classic-script behaviour of words.js is covered in stats.test.js.
- * Run from the repo root with:  node --test tests/
+ * Run from the repo root: see "Run the tests" in README.md.
  */
 
 const { describe, it } = require('node:test');

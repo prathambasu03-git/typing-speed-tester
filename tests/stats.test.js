@@ -2,7 +2,7 @@
 
 /*
  * Unit tests for stats.js, the DOM-free logic of the typing speed tester.
- * Run from the repo root with:  node --test tests/
+ * Run from the repo root: see "Run the tests" in README.md.
  * Only Node built-ins are used.
  */
 

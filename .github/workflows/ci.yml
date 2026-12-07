@@ -33,8 +33,10 @@ jobs:
         with:
           node-version: 22
       # Client tests use only Node built-ins, so there is nothing to install.
+      # The glob is quoted so Node expands it (not the shell); a bare
+      # directory argument fails on Node 22 with MODULE_NOT_FOUND.
       - name: Run client tests
-        run: node --test tests/
+        run: node --test "tests/**/*.test.js"
 
   server:
     name: Server tests

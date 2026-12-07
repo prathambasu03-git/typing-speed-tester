@@ -3,7 +3,7 @@
 /*
  * Unit tests for multiplayer.js, the DOM-free multiplayer logic of the client.
  * Payload samples come from docs/PROTOCOL.md section 5.
- * Run from the repo root with:  node --test tests/
+ * Run from the repo root: see "Run the tests" in README.md.
  * Only Node built-ins are used.
  */
 

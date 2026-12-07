@@ -126,7 +126,7 @@ A feature is done when:
 
 - its spec is `Implemented`, with no `[NEEDS DECISION]` left;
 - `node scripts/spec-trace.js --strict` passes;
-- `node --test tests/` and, if the server changed, `npm test --prefix server`
+- `node --test "tests/**/*.test.js"` and, if the server changed, `npm test --prefix server`
   pass;
 - every **Acceptance check** in the spec was walked through by hand;
 - `PLAN.md` is archived into the feature folder and `README.md` is updated.

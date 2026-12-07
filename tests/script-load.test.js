@@ -10,7 +10,7 @@
  *
  * Runs stats.js, words.js and script.js as classic scripts in one vm context
  * with a minimal fake DOM (tests/helpers/load-script.js).
- * Run from the repo root with:  node --test tests/
+ * Run from the repo root: see "Run the tests" in README.md.
  */
 
 const { describe, it } = require('node:test');
