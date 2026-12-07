@@ -61,7 +61,7 @@ test('the same socket joining its own room again is refused with ALREADY_JOINED 
   assert.equal(b.joinAck.room.players.length, 2);
 });
 
-test('room:join with a payload that is not an object gets BAD_PAYLOAD', async (t) => {
+test('[RACE-040] room:join with a payload that is not an object gets BAD_PAYLOAD', async (t) => {
   const ctx = await setup(t);
   await ctx.created();
   for (const payload of [null, 'x', 1, [], true]) {
@@ -94,7 +94,7 @@ test('room:create with no payload but an ack creates a room', async (t) => {
   assert.equal(ack.room.hostId, ack.playerId);
 });
 
-test('room:join without an ack gets game:error BAD_PAYLOAD and does not join', async (t) => {
+test('[RACE-040] room:join without an ack gets game:error BAD_PAYLOAD and does not join', async (t) => {
   const ctx = await setup(t);
   await ctx.created();
   const a = await ctx.client();
@@ -106,7 +106,7 @@ test('room:join without an ack gets game:error BAD_PAYLOAD and does not join', a
   assert.equal(b.joinAck.room.players.length, 2);
 });
 
-test('room:create without an ack gets game:error BAD_PAYLOAD and creates nothing', async (t) => {
+test('[RACE-040] room:create without an ack gets game:error BAD_PAYLOAD and creates nothing', async (t) => {
   const store = createMemoryRoomStore();
   const ctx = await setup(t, { store });
   const a = await ctx.client();
@@ -173,7 +173,7 @@ test('the only player leaving a waiting room deletes the room', async (t) => {
   assert.equal(store.size(), 0);
 });
 
-test('a player who finished sees the race end when the opponent disconnects', async (t) => {
+test('[RACE-004][RACE-006] a player who finished sees the race end when the opponent disconnects', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.racing();
   b.progress(1, 'ab');
@@ -193,7 +193,7 @@ test('a player who finished sees the race end when the opponent disconnects', as
   assert.deepEqual(state.payload.players.map((p) => p.id), [a.playerId]);
 });
 
-test('a disconnect mid-race marks the player disconnected and the race goes on', async (t) => {
+test('[RACE-020] a disconnect mid-race marks the player disconnected and the race goes on', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.racing();
   await b.close();
@@ -214,7 +214,7 @@ test('a disconnect mid-race marks the player disconnected and the race goes on',
   assert.deepEqual(end.payload.results.map((r) => r.status), ['finished', 'left']);
 });
 
-test('both players disconnecting mid-race deletes the room and its timers, even if the code is reissued', async (t) => {
+test('[RACE-021] both players disconnecting mid-race deletes the room and its timers, even if the code is reissued', async (t) => {
   const store = createMemoryRoomStore();
   // randomInt always 0: every room gets the code AAAAAA, so the new room
   // reuses the old room's key and would catch any timer left behind.
@@ -338,7 +338,7 @@ test('a rematch before joining gets NOT_IN_ROOM', async (t) => {
   assert.equal(ack.error.code, 'NOT_IN_ROOM');
 });
 
-test('a rematch with a bad payload gets BAD_PAYLOAD', async (t) => {
+test('[RACE-040] a rematch with a bad payload gets BAD_PAYLOAD', async (t) => {
   const ctx = await setup(t);
   const a = await ctx.joined();
   for (const payload of [null, 'x', 1, []]) {
@@ -375,7 +375,7 @@ test('progress before joining gets game:error NOT_IN_ROOM', async (t) => {
 
 /* ---------- Client-sent scores and bad payloads ---------- */
 
-test('client-sent wpm and finished flags are ignored', async (t) => {
+test('[RACE-011] client-sent wpm and finished flags are ignored', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.racing();
   a.socket.emit('race:progress', { seq: 1, keys: 'a', wpm: 999, finished: true, place: 1, correctChars: 5, timeMs: 1 });
@@ -390,7 +390,7 @@ test('client-sent wpm and finished flags are ignored', async (t) => {
   assert.equal(b.pending('player:finish').length, 0);
 });
 
-test('progress with 65 keys gets game:error BAD_PAYLOAD', async (t) => {
+test('[RACE-040] progress with 65 keys gets game:error BAD_PAYLOAD', async (t) => {
   const ctx = await setup(t);
   const [a] = await ctx.racing();
   a.progress(1, 'a'.repeat(65));
@@ -398,7 +398,7 @@ test('progress with 65 keys gets game:error BAD_PAYLOAD', async (t) => {
   assert.equal(error.payload.code, 'BAD_PAYLOAD');
 });
 
-test('progress with wrong types or missing fields gets game:error BAD_PAYLOAD for each', async (t) => {
+test('[RACE-040] progress with wrong types or missing fields gets game:error BAD_PAYLOAD for each', async (t) => {
   const ctx = await setup(t);
   const [a] = await ctx.racing();
   const bad = [null, 'ab', [1, 'a'], {}, { seq: '1', keys: 'a' }, { seq: 1 }, { seq: 0, keys: 'a' }, { seq: 1, keys: 'a\nb' }];
@@ -408,7 +408,7 @@ test('progress with wrong types or missing fields gets game:error BAD_PAYLOAD fo
   }
 });
 
-test('a rejected progress event does not use up its seq', async (t) => {
+test('[RACE-040] a rejected progress event does not use up its seq', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.racing();
   a.progress(5, 'a'.repeat(65));
@@ -418,7 +418,7 @@ test('a rejected progress event does not use up its seq', async (t) => {
   assert.equal(update.payload.players.find((p) => p.id === a.playerId).correctChars, 1);
 });
 
-test('a packet larger than 4 KB closes the connection', async (t) => {
+test('[RACE-042] a packet larger than 4 KB closes the connection', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.racing();
   a.progress(1, 'a'.repeat(5000));
@@ -441,7 +441,7 @@ test('an unknown event name is ignored without an error', async (t) => {
 
 /* ---------- Rate limiting ---------- */
 
-test('an event with an ack past the rate limit gets RATE_LIMITED in the ack', async (t) => {
+test('[RACE-041] an event with an ack past the rate limit gets RATE_LIMITED in the ack', async (t) => {
   const ctx = await setup(t, { rateLimit: { capacity: 3, refillPerSec: 0 } });
   const a = await ctx.client();
   assert.equal((await a.create()).ok, true);
@@ -452,7 +452,7 @@ test('an event with an ack past the rate limit gets RATE_LIMITED in the ack', as
   assert.equal(ack.error.code, 'RATE_LIMITED');
 });
 
-test('an event without an ack past the rate limit gets one game:error RATE_LIMITED per second', async (t) => {
+test('[RACE-041] an event without an ack past the rate limit gets one game:error RATE_LIMITED per second', async (t) => {
   const ctx = await setup(t, { rateLimit: { capacity: 3, refillPerSec: 0 } });
   const a = await ctx.client();
   await a.create();
@@ -467,7 +467,7 @@ test('an event without an ack past the rate limit gets one game:error RATE_LIMIT
   assert.equal(a.pending('game:error').length, 0, 'only one RATE_LIMITED error inside the interval');
 });
 
-test('a rate-limited progress event is dropped and not applied', async (t) => {
+test('[RACE-041] a rate-limited progress event is dropped and not applied', async (t) => {
   const ctx = await setup(t, { rateLimit: { capacity: 2, refillPerSec: 0 } });
   const [a, b] = await ctx.racing();
   // B (not the host) spent 1 token on join; 1 left. The host spent both on create and start.
@@ -526,7 +526,7 @@ function createFlakyStore() {
   return store;
 }
 
-test('a handler error answers INTERNAL and the server keeps running', async (t) => {
+test('[RACE-046] a handler error answers INTERNAL and the server keeps running', async (t) => {
   t.mock.method(console, 'error', () => {});
   const store = createFlakyStore();
   const ctx = await setup(t, { store });
@@ -548,7 +548,7 @@ test('a handler error answers INTERNAL and the server keeps running', async (t) 
   await b.waitFor('race:start');
 });
 
-test('a handler error on an event without an ack emits game:error INTERNAL', async (t) => {
+test('[RACE-046] a handler error on an event without an ack emits game:error INTERNAL', async (t) => {
   t.mock.method(console, 'error', () => {});
   const store = createFlakyStore();
   const ctx = await setup(t, { store });

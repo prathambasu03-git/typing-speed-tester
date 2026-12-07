@@ -48,7 +48,7 @@ test('a new room is keyed by its code and is waiting with no players, host or pa
   assert.equal(room.startAt, null);
 });
 
-test('the first player to join becomes the host', () => {
+test('[LOBBY-020] the first player to join becomes the host', () => {
   const { room } = roomWith(2);
   assert.equal(room.hostId, 'p1');
   assert.equal(race.isHost(room, 'p1'), true);
@@ -76,7 +76,7 @@ test('joinSeq is never reused after a player leaves', () => {
   assert.equal(room.nextJoinSeq, 5);
 });
 
-test('ROOM_FULL is checked before RACE_IN_PROGRESS', () => {
+test('[LOBBY-007] ROOM_FULL is checked before RACE_IN_PROGRESS', () => {
   const { room } = racingRoom(2, PASSAGE, { maxPlayers: 2, minPlayers: 2 });
   assert.deepEqual(race.addPlayer(room, { id: 'p3', socketId: 's3' }), { ok: false, code: 'ROOM_FULL' });
 });
@@ -107,18 +107,18 @@ test('ALREADY_JOINED is checked before ROOM_FULL', () => {
   assert.equal(race.addPlayer(room, { id: 'again', socketId: 's2' }).code, 'ALREADY_JOINED');
 });
 
-test('joining during a countdown is refused with RACE_IN_PROGRESS when a slot is free', () => {
+test('[LOBBY-007] joining during a countdown is refused with RACE_IN_PROGRESS when a slot is free', () => {
   const { room } = roomWith(2, { maxPlayers: 3 });
   race.beginCountdown(room, PASSAGE, 0, 3000);
   assert.deepEqual(race.addPlayer(room, { id: 'p3', socketId: 's3' }), { ok: false, code: 'RACE_IN_PROGRESS' });
 });
 
-test('joining during a race is refused with RACE_IN_PROGRESS when a slot is free', () => {
+test('[LOBBY-007] joining during a race is refused with RACE_IN_PROGRESS when a slot is free', () => {
   const { room } = racingRoom(2, PASSAGE, { maxPlayers: 3, minPlayers: 2 });
   assert.deepEqual(race.addPlayer(room, { id: 'p3', socketId: 's3' }), { ok: false, code: 'RACE_IN_PROGRESS' });
 });
 
-test('joining a finished room with a free slot is allowed', () => {
+test('[LOBBY-008] joining a finished room with a free slot is allowed', () => {
   const { room } = racingRoom(2, PASSAGE, { maxPlayers: 3, minPlayers: 2 });
   race.endRace(room);
   assert.equal(race.addPlayer(room, { id: 'p3', socketId: 's3' }).ok, true);
@@ -148,7 +148,7 @@ test('removing an unknown socket changes nothing', () => {
   assert.equal(room.players.length, 1);
 });
 
-test('a player who leaves mid-race stays in the room as disconnected', () => {
+test('[RACE-020] a player who leaves mid-race stays in the room as disconnected', () => {
   const { room, players } = racingRoom();
   const result = race.removePlayer(room, 's2', START + 500);
   assert.equal(result.removed, false);
@@ -158,7 +158,7 @@ test('a player who leaves mid-race stays in the room as disconnected', () => {
   assert.equal(room.players.length, 2);
 });
 
-test('a player who left mid-race has frozen stats and ignored keys', () => {
+test('[RACE-020] a player who left mid-race has frozen stats and ignored keys', () => {
   const { room, players } = racingRoom();
   race.applyKeys(room, players[1], 'ab', START + 400);
   race.removePlayer(room, 's2', START + 2000);
@@ -181,7 +181,7 @@ test('setReady marks a player ready and refuses an unknown socket', () => {
 
 /* ---------- reassignHost ---------- */
 
-test('the host passes by join order, not slot, when a later joiner took a freed lower slot', () => {
+test('[LOBBY-023] the host passes by join order, not slot, when a later joiner took a freed lower slot', () => {
   // A (slot 1, seq 1), B (slot 2, seq 2), C (slot 3, seq 3); B leaves; D takes slot 2 (seq 4); A leaves.
   const { room } = roomWith(3, { maxPlayers: 4 });
   race.removePlayer(room, 's2', 0);
@@ -197,7 +197,7 @@ test('reassignHost returns false and keeps the host while the host is still conn
   assert.equal(room.hostId, 'p1');
 });
 
-test('reassignHost skips a disconnected racer and returns true when the host changes', () => {
+test('[LOBBY-023] reassignHost skips a disconnected racer and returns true when the host changes', () => {
   const { room, players } = racingRoom(3, PASSAGE, { maxPlayers: 4, minPlayers: 2 });
   players[1].connected = false; // p2 left mid-race
   players[0].connected = false; // the host left mid-race
@@ -205,7 +205,7 @@ test('reassignHost skips a disconnected racer and returns true when the host cha
   assert.equal(room.hostId, 'p3');
 });
 
-test('a host leaving mid-race passes the host at once to the earliest-joined connected player', () => {
+test('[LOBBY-023] a host leaving mid-race passes the host at once to the earliest-joined connected player', () => {
   const { room } = racingRoom(3, PASSAGE, { maxPlayers: 4, minPlayers: 2 });
   race.removePlayer(room, 's1', START + 100);
   assert.equal(room.hostId, 'p2');
@@ -261,7 +261,7 @@ test('an empty finished room does not return to waiting', () => {
 
 /* ---------- canStart ---------- */
 
-test('canStart: a non-host is refused with NOT_HOST even while racing', () => {
+test('[LOBBY-022] canStart: a non-host is refused with NOT_HOST even while racing', () => {
   const { room } = racingRoom(2);
   assert.deepEqual(race.canStart(room, 'p2'), { ok: false, code: 'NOT_HOST' });
 });
@@ -288,7 +288,7 @@ test('canStart: the host alone in finished gets NOT_ENOUGH_PLAYERS', () => {
   assert.deepEqual(race.canStart(room, 'p1'), { ok: false, code: 'NOT_ENOUGH_PLAYERS' });
 });
 
-test('canStart: finished with three players and only the host ready gets PLAYERS_NOT_READY', () => {
+test('[LOBBY-031] canStart: finished with three players and only the host ready gets PLAYERS_NOT_READY', () => {
   const { room, players } = roomWith(3, { maxPlayers: 4 });
   room.phase = 'finished';
   players[1].ready = false;
@@ -296,7 +296,7 @@ test('canStart: finished with three players and only the host ready gets PLAYERS
   assert.deepEqual(race.canStart(room, 'p1'), { ok: false, code: 'PLAYERS_NOT_READY' });
 });
 
-test('canStart: finished with the host not ready and B ready is ok because the host counts', () => {
+test('[LOBBY-031] canStart: finished with the host not ready and B ready is ok because the host counts', () => {
   const { room, players } = roomWith(3, { maxPlayers: 4 });
   room.phase = 'finished';
   players[0].ready = false;
@@ -318,7 +318,7 @@ test('canStart: the host with two players in waiting is ok', () => {
 
 /* ---------- Countdown and race start ---------- */
 
-test('beginCountdown sets the passage and a provisional start after the default 3000 ms', () => {
+test('[RACE-001] beginCountdown sets the passage and a provisional start after the default 3000 ms', () => {
   const { room } = roomWith(2);
   race.beginCountdown(room, PASSAGE, 1000, COUNTDOWN_MS);
   assert.equal(room.phase, 'countdown');
@@ -440,7 +440,7 @@ test('beginRace without a time keeps the provisional startAt', () => {
   assert.equal(room.startAt, 3000);
 });
 
-test('a late countdown timer does not shorten the race clock', () => {
+test('[RACE-011] a late countdown timer does not shorten the race clock', () => {
   const { room, players } = roomWith(2);
   race.beginCountdown(room, PASSAGE, 0, 3000);
   race.beginRace(room, 3400);
@@ -450,7 +450,7 @@ test('a late countdown timer does not shorten the race clock', () => {
 
 /* ---------- applyKeys ---------- */
 
-test('typing the whole passage finishes the player in place 1', () => {
+test('[RACE-003] typing the whole passage finishes the player in place 1', () => {
   const { room, players } = racingRoom();
   const outcome = race.applyKeys(room, players[0], 'ab cd', START + 2000);
   assert.deepEqual(outcome, { changed: true, finished: true });
@@ -461,7 +461,7 @@ test('typing the whole passage finishes the player in place 1', () => {
   assert.equal(room.finishCount, 1);
 });
 
-test('a corrected mistake still finishes, with accuracy 83', () => {
+test('[RACE-003][RACE-010] a corrected mistake still finishes, with accuracy 83', () => {
   const { room, players } = racingRoom();
   const outcome = race.applyKeys(room, players[0], 'ax\bb cd', START + 6000);
   assert.equal(outcome.finished, true);
@@ -470,7 +470,7 @@ test('a corrected mistake still finishes, with accuracy 83', () => {
   assert.equal(race.buildFinish(room, players[0]).accuracy, 83);
 });
 
-test('the full length with a mistake at the end does not finish', () => {
+test('[RACE-003] the full length with a mistake at the end does not finish', () => {
   const { room, players } = racingRoom();
   const outcome = race.applyKeys(room, players[0], 'ab cx', START + 1000);
   assert.deepEqual(outcome, { changed: true, finished: false });
@@ -487,13 +487,13 @@ test('keys typed past the end of the passage are ignored and not counted', () =>
   assert.equal(players[0].index, 5);
 });
 
-test('fixing the last character after reaching the end finishes the player', () => {
+test('[RACE-003] fixing the last character after reaching the end finishes the player', () => {
   const { room, players } = racingRoom();
   race.applyKeys(room, players[0], 'ab cx', START + 1000);
   assert.equal(race.applyKeys(room, players[0], '\bd', START + 1100).finished, true);
 });
 
-test('a Backspace at the start of the passage is ignored', () => {
+test('[RACE-010] a Backspace at the start of the passage is ignored', () => {
   const { room, players } = racingRoom();
   const outcome = race.applyKeys(room, players[0], '\b', START + 100);
   assert.deepEqual(outcome, { changed: false, finished: false });
@@ -501,7 +501,7 @@ test('a Backspace at the start of the passage is ignored', () => {
   assert.equal(players[0].totalKeystrokes, 0);
 });
 
-test('a Backspace undoes the counter for the erased character but not the keystroke counts', () => {
+test('[RACE-010] a Backspace undoes the counter for the erased character but not the keystroke counts', () => {
   const { room, players } = racingRoom();
   race.applyKeys(room, players[0], 'ab\b', START + 100);
   assert.equal(players[0].index, 1);
@@ -639,13 +639,13 @@ test('endRace passes the host when the host left during the race', () => {
 
 /* ---------- isRaceOver ---------- */
 
-test('the race is not over while a connected player is still typing', () => {
+test('[RACE-004] the race is not over while a connected player is still typing', () => {
   const { room, players } = racingRoom();
   race.applyKeys(room, players[0], 'ab cd', START + 100);
   assert.equal(race.isRaceOver(room), false);
 });
 
-test('the race is over when every connected player has finished', () => {
+test('[RACE-004] the race is over when every connected player has finished', () => {
   const { room, players } = racingRoom();
   race.applyKeys(room, players[0], 'ab cd', START + 100);
   race.removePlayer(room, 's2', START + 200);
@@ -661,7 +661,7 @@ test('the race is not over when nobody is connected', () => {
 
 /* ---------- Scoring: buildProgress, buildFinish, buildResults ---------- */
 
-test('buildProgress reports correct characters and floored percent progress', () => {
+test('[RACE-002] buildProgress reports correct characters and floored percent progress', () => {
   const { room, players } = racingRoom();
   race.applyKeys(room, players[0], 'ab', START + 300);
   const progress = race.buildProgress(room, START + 300);
@@ -670,20 +670,20 @@ test('buildProgress reports correct characters and floored percent progress', ()
   assert.deepEqual(entry, { id: 'p1', correctChars: 2, progress: 40, wpm: 24, accuracy: 100, finished: false, place: null });
 });
 
-test('live wpm in the first second is computed over a 1000 ms floor', () => {
+test('[RACE-012] live wpm in the first second is computed over a 1000 ms floor', () => {
   const { room, players } = racingRoom();
   race.applyKeys(room, players[0], 'ab c', START + 100);
   // 4 chars over 100 ms would be 480 wpm; over the 1000 ms floor it is 48.
   assert.equal(race.buildProgress(room, START + 100).players[0].wpm, 48);
 });
 
-test('a finish in under a second reports the real time and wpm over the 1000 ms floor', () => {
+test('[RACE-012] a finish in under a second reports the real time and wpm over the 1000 ms floor', () => {
   const { room, players } = racingRoom();
   race.applyKeys(room, players[0], 'ab cd', START + 250);
   assert.deepEqual(race.buildFinish(room, players[0]), { id: 'p1', place: 1, timeMs: 250, wpm: 60, accuracy: 100 });
 });
 
-test('a finisher at 30 s with 150 correct characters scores 60 wpm', () => {
+test('[RACE-012] a finisher at 30 s with 150 correct characters scores 60 wpm', () => {
   const passage = 'a'.repeat(150);
   const { room, players } = racingRoom(2, passage);
   race.applyKeys(room, players[0], passage, START + 30000);
@@ -696,7 +696,7 @@ test('a finisher at 30 s with 150 correct characters scores 60 wpm', () => {
   assert.equal(entry.timeMs, 30000);
 });
 
-test('wpm is clamped to 1000', () => {
+test('[RACE-013] wpm is clamped to 1000', () => {
   const passage = 'a'.repeat(100);
   const { room, players } = racingRoom(2, passage);
   race.applyKeys(room, players[0], passage, START + 10);
@@ -706,7 +706,7 @@ test('wpm is clamped to 1000', () => {
   assert.equal(race.buildProgress(room, START + 10).players[0].wpm, 1000);
 });
 
-test('rawWpm is clamped to 5000', () => {
+test('[RACE-013] rawWpm is clamped to 5000', () => {
   const passage = 'a'.repeat(500);
   const { room, players } = racingRoom(2, passage);
   race.applyKeys(room, players[0], 'b'.repeat(500), START + 10);
@@ -735,7 +735,7 @@ test('an unfinished player at the time limit has timeMs equal to the elapsed rac
   assert.equal(entry.timeMs, 120000);
 });
 
-test('results order finishers by place, then unfinished by correct characters, then players who left', () => {
+test('[RACE-006] results order finishers by place, then unfinished by correct characters, then players who left', () => {
   const { room, players } = racingRoom(5, PASSAGE, { maxPlayers: 5, minPlayers: 2 });
   const [p1, p2, p3, p4, p5] = players;
   race.applyKeys(room, p2, 'ab cd', START + 1000);
@@ -757,7 +757,7 @@ test('results order finishers by place, then unfinished by correct characters, t
   );
 });
 
-test('unfinished players with equal correct characters are ordered by accuracy, then slot', () => {
+test('[RACE-006] unfinished players with equal correct characters are ordered by accuracy, then slot', () => {
   const { room, players } = racingRoom(3, PASSAGE, { maxPlayers: 3, minPlayers: 2 });
   const [p1, p2, p3] = players;
   race.applyKeys(room, p1, 'ax\bb', START + 100); // 2 correct, accuracy 66
@@ -774,7 +774,7 @@ test('result places are unique and run from 1 to n', () => {
   assert.deepEqual(places, [1, 2, 3]);
 });
 
-test('result entries have exactly the fields in PROTOCOL.md section 6', () => {
+test('[RACE-005] result entries have exactly the fields in PROTOCOL.md section 6', () => {
   const { room, players } = racingRoom();
   race.applyKeys(room, players[0], 'ab cd', START + 100);
   for (const entry of race.buildResults(room, START + 100)) {

@@ -41,7 +41,7 @@ async function raceWithSitOut(ctx) {
 
 /* ---------- Succession by join order ---------- */
 
-test('the host passes by join order, not slot: B leaves, D takes slot 2, A leaves, and C becomes host', async (t) => {
+test('[LOBBY-023] the host passes by join order, not slot: B leaves, D takes slot 2, A leaves, and C becomes host', async (t) => {
   const ctx = await setup(t);
   const [a, b, c] = await ctx.lobby(3);
   await b.close();
@@ -56,7 +56,7 @@ test('the host passes by join order, not slot: B leaves, D takes slot 2, A leave
   await d.waitFor('race:start');
 });
 
-test('the host leaving the lobby passes the host to the next player, who can start once another joins', async (t) => {
+test('[LOBBY-023] the host leaving the lobby passes the host to the next player, who can start once another joins', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.lobby(2);
   await a.close();
@@ -70,7 +70,7 @@ test('the host leaving the lobby passes the host to the next player, who can sta
   await c.waitFor('race:start');
 });
 
-test('the host leaving mid-countdown with three racers keeps the countdown going under the next host', async (t) => {
+test('[LOBBY-023] the host leaving mid-countdown with three racers keeps the countdown going under the next host', async (t) => {
   const ctx = await setup(t, { countdownMs: 300 });
   const [a, b, c] = await ctx.lobby(3);
   await ctx.start(a);
@@ -97,7 +97,7 @@ test('the host leaving mid-countdown with two racers returns the room to waiting
   assert.equal(b.pending('race:start').length, 0);
 });
 
-test('the host leaving mid-race passes the host at once, and the new host starts the next race', async (t) => {
+test('[LOBBY-023] the host leaving mid-race passes the host at once, and the new host starts the next race', async (t) => {
   const ctx = await setup(t);
   const [a, b, c] = await ctx.racing(3);
   await a.close();
@@ -112,7 +112,7 @@ test('the host leaving mid-race passes the host at once, and the new host starts
   await c.waitFor('race:start');
 });
 
-test('the host leaving during results passes the host to the next player, who starts with the ready players', async (t) => {
+test('[LOBBY-023] the host leaving during results passes the host to the next player, who starts with the ready players', async (t) => {
   const ctx = await setup(t);
   const [a, b, c] = await ctx.racing(3);
   await finishRace([a, b, c]);
@@ -132,7 +132,7 @@ test('the host leaving during results passes the host to the next player, who st
   );
 });
 
-test('a new host on results who has not pressed Race again can still start with one ready player', async (t) => {
+test('[LOBBY-031] a new host on results who has not pressed Race again can still start with one ready player', async (t) => {
   const ctx = await setup(t);
   const [a, b, c] = await ctx.racing(3);
   await finishRace([a, b, c]);
@@ -174,7 +174,7 @@ test('when everyone presses Race again the room returns to waiting and nothing s
   await b.waitFor('race:countdown');
 });
 
-test('a host start with two of three ready seats those two and sits the third out as ready', async (t) => {
+test('[LOBBY-031][LOBBY-032] a host start with two of three ready seats those two and sits the third out as ready', async (t) => {
   const ctx = await setup(t);
   const { a, b, c, countdown } = await raceWithSitOut(ctx);
   const players = byId(countdown);
@@ -188,7 +188,7 @@ test('a host start with two of three ready seats those two and sits the third ou
   await c.waitFor('race:start');
 });
 
-test('a sitting-out player has no effect on the race and never appears in updates or results', async (t) => {
+test('[LOBBY-032] a sitting-out player has no effect on the race and never appears in updates or results', async (t) => {
   const ctx = await setup(t);
   const { a, b, c } = await raceWithSitOut(ctx);
   await Promise.all([a.waitFor('race:start'), b.waitFor('race:start'), c.waitFor('race:start')]);
@@ -210,7 +210,7 @@ test('a sitting-out player has no effect on the race and never appears in update
   }
 });
 
-test('the race ends when every racer finished even though a sitting-out player is connected', async (t) => {
+test('[RACE-004] the race ends when every racer finished even though a sitting-out player is connected', async (t) => {
   const ctx = await setup(t);
   const { a, b, c } = await raceWithSitOut(ctx);
   await Promise.all([a.waitFor('race:start'), b.waitFor('race:start')]);
@@ -226,7 +226,7 @@ test('the race ends when every racer finished even though a sitting-out player i
   assert.equal(players[c.playerId].inRace, false);
 });
 
-test('a sitting-out player is not removed by the old rematch timer', async (t) => {
+test('[LOBBY-033] a sitting-out player is not removed by the old rematch timer', async (t) => {
   const rematchTimeoutMs = 250;
   const ctx = await setup(t, { rematchTimeoutMs, raceTimeLimitMs: 3000 });
   const [a, b, c] = await ctx.racing(3);
@@ -251,7 +251,7 @@ test('a sitting-out player is not removed by the old rematch timer', async (t) =
   assert.equal(c.events.filter((e) => e.name === 'game:error').length, 0);
 });
 
-test('a player who sat out races in the next race', async (t) => {
+test('[LOBBY-032] a player who sat out races in the next race', async (t) => {
   const ctx = await setup(t);
   const { a, b, c } = await raceWithSitOut(ctx);
   await Promise.all([a.waitFor('race:start'), b.waitFor('race:start')]);
@@ -271,7 +271,7 @@ test('a player who sat out races in the next race', async (t) => {
   assert.equal(finish.payload.place, 1);
 });
 
-test('only the host ready: PLAYERS_NOT_READY, then the idle players time out and the host alone gets NOT_ENOUGH_PLAYERS', async (t) => {
+test('[LOBBY-031] only the host ready: PLAYERS_NOT_READY, then the idle players time out and the host alone gets NOT_ENOUGH_PLAYERS', async (t) => {
   const ctx = await setup(t, { rematchTimeoutMs: 250 });
   const [a, b, c] = await ctx.racing(3);
   await finishRace([a, b, c]);
@@ -284,7 +284,7 @@ test('only the host ready: PLAYERS_NOT_READY, then the idle players time out and
   assert.equal((await a.start()).error.code, 'NOT_ENOUGH_PLAYERS');
 });
 
-test("the host's start counts as the host's own Race again", async (t) => {
+test("[LOBBY-031] the host's start counts as the host's own Race again", async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.racing(2);
   await finishRace([a, b]);
@@ -295,7 +295,7 @@ test("the host's start counts as the host's own Race again", async (t) => {
   assert.ok(countdown.payload.players.every((p) => p.inRace === true));
 });
 
-test('a non-host start after the race gets NOT_HOST even when everyone is ready', async (t) => {
+test('[LOBBY-022] a non-host start after the race gets NOT_HOST even when everyone is ready', async (t) => {
   const ctx = await setup(t);
   const [a, b, c] = await ctx.racing(3);
   await finishRace([a, b, c]);
@@ -304,7 +304,7 @@ test('a non-host start after the race gets NOT_HOST even when everyone is ready'
   assert.equal((await b.start()).error.code, 'NOT_HOST');
 });
 
-test('a player joining while the others are on results races with the host and the player still on results sits out', async (t) => {
+test('[LOBBY-008] a player joining while the others are on results races with the host and the player still on results sits out', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.racing(2);
   await finishRace([a, b]);
@@ -331,7 +331,7 @@ test('a Race again sent after the host started without that player gets NOT_FINI
 
 /* ---------- Leaving while players sit out ---------- */
 
-test('every racer leaving mid-race with a sat-out player connected returns the room to waiting with no race:end', async (t) => {
+test('[RACE-021] every racer leaving mid-race with a sat-out player connected returns the room to waiting with no race:end', async (t) => {
   const ctx = await setup(t);
   const { a, b, c } = await raceWithSitOut(ctx);
   await c.waitFor('race:start');

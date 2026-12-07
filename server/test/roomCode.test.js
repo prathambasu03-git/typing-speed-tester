@@ -32,7 +32,7 @@ test('the alphabet has 30 unique characters', () => {
   assert.equal(new Set(ROOM_CODE_ALPHABET).size, 30);
 });
 
-test('the alphabet leaves out 0, 1, I, L, O and U', () => {
+test('[LOBBY-001] the alphabet leaves out 0, 1, I, L, O and U', () => {
   for (const ch of '01ILOU') assert.ok(!ROOM_CODE_ALPHABET.includes(ch), ch);
 });
 
@@ -40,7 +40,7 @@ test('every alphabet character matches the code pattern character class', () => 
   for (const ch of ROOM_CODE_ALPHABET) assert.match(ch, /^[A-HJKMNP-TV-Z2-9]$/, ch);
 });
 
-test('the pattern accepts exactly the alphabet: no other printable ASCII character', () => {
+test('[LOBBY-001] the pattern accepts exactly the alphabet: no other printable ASCII character', () => {
   for (let code = 32; code < 127; code += 1) {
     const ch = String.fromCharCode(code);
     assert.equal(ROOM_CODE_PATTERN.test(ch.repeat(6)), ROOM_CODE_ALPHABET.includes(ch), JSON.stringify(ch));
@@ -68,7 +68,7 @@ test('generateRoomCode asks randomInt for an index in 0..30 once per character',
   assert.deepEqual(calls, Array(6).fill([0, 30]));
 });
 
-test('1000 codes from crypto.randomInt are all valid', () => {
+test('[LOBBY-001] 1000 codes from crypto.randomInt are all valid', () => {
   for (let i = 0; i < 1000; i += 1) {
     const code = generateRoomCode();
     assert.ok(isValidRoomCode(code), code);
@@ -89,7 +89,7 @@ test('isValidRoomCode rejects lowercase, wrong length, forbidden characters and 
   }
 });
 
-test('createUniqueCode skips a taken code and returns the next free one', () => {
+test('[LOBBY-002] createUniqueCode skips a taken code and returns the next free one', () => {
   // First code AAAAAA (taken), second code BBBBBB (free).
   const rand = sequence([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]);
   const seen = [];
@@ -101,7 +101,7 @@ test('createUniqueCode skips a taken code and returns the next free one', () => 
   assert.deepEqual(seen, ['AAAAAA', 'BBBBBB']);
 });
 
-test('createUniqueCode returns null after exactly 10 taken codes', () => {
+test('[LOBBY-002] createUniqueCode returns null after exactly 10 taken codes', () => {
   let calls = 0;
   const code = createUniqueCode(() => {
     calls += 1;
@@ -117,6 +117,6 @@ test('createUniqueCode honours a custom maximum number of attempts', () => {
   assert.equal(calls, 3);
 });
 
-test('createUniqueCode uses crypto randomness by default', () => {
+test('[LOBBY-002] createUniqueCode uses crypto randomness by default', () => {
   assert.ok(isValidRoomCode(createUniqueCode(() => false)));
 });

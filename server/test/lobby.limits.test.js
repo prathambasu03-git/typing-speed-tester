@@ -30,7 +30,7 @@ async function tryCreate(ctx, extra) {
 
 /* ---------- Join-failure limit ---------- */
 
-test('after two failed joins the third gets RATE_LIMITED even with a valid existing code', async (t) => {
+test('[LOBBY-051] after two failed joins the third gets RATE_LIMITED even with a valid existing code', async (t) => {
   const ctx = await setup(t, { joinFailLimit: { capacity: 2, refillPerSec: 0 } });
   await ctx.created();
   const missing = ctx.code === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA';
@@ -39,7 +39,7 @@ test('after two failed joins the third gets RATE_LIMITED even with a valid exist
   assert.equal(await failedJoin(ctx, ctx.code), 'RATE_LIMITED');
 });
 
-test('a BAD_CODE costs a join-failure token like ROOM_NOT_FOUND', async (t) => {
+test('[LOBBY-051] a BAD_CODE costs a join-failure token like ROOM_NOT_FOUND', async (t) => {
   const ctx = await setup(t, { joinFailLimit: { capacity: 2, refillPerSec: 0 } });
   assert.equal(await failedJoin(ctx, 'k7qm2x'), 'BAD_CODE');
   assert.equal(await failedJoin(ctx, 'K7Q-M2'), 'BAD_CODE');
@@ -79,7 +79,7 @@ test('ROOM_FULL, RACE_IN_PROGRESS and BAD_PAYLOAD cost no join-failure token', a
   assert.equal(await failedJoin(ctx, missing), 'RATE_LIMITED');
 });
 
-test('with default limits the 11th failed join within a minute gets RATE_LIMITED', async (t) => {
+test('[LOBBY-051] with default limits the 11th failed join within a minute gets RATE_LIMITED', async (t) => {
   const ctx = await setup(t, { joinFailLimit: undefined });
   const started = performance.now();
   for (let i = 1; i <= 10; i += 1) {
@@ -103,7 +103,7 @@ test('an ALREADY_JOINED join from a seated socket is answered before the join-fa
 
 /* ---------- Create limit ---------- */
 
-test('a second create from the same IP past the create bucket gets RATE_LIMITED and is kicked', async (t) => {
+test('[LOBBY-050] a second create from the same IP past the create bucket gets RATE_LIMITED and is kicked', async (t) => {
   const ctx = await setup(t, { createLimit: { capacity: 1, refillPerSec: 0 } });
   await ctx.created();
   const { client, ack } = await tryCreate(ctx);
@@ -111,7 +111,7 @@ test('a second create from the same IP past the create bucket gets RATE_LIMITED 
   assert.equal(await client.disconnected, 'io server disconnect');
 });
 
-test('with the default create bucket an IP may create three rooms at once, not four', async (t) => {
+test('[LOBBY-050] with the default create bucket an IP may create three rooms at once, not four', async (t) => {
   const ctx = await setup(t, { createLimit: undefined });
   for (let i = 0; i < 3; i += 1) await ctx.created();
   const { ack } = await tryCreate(ctx);
@@ -133,14 +133,14 @@ test('behind one trusted proxy each forwarded address has its own create bucket'
   assert.equal((await tryCreate(ctx, viaProxy('203.0.113.1'))).ack.error.code, 'RATE_LIMITED');
 });
 
-test('behind one trusted proxy two IPv6 addresses in one /64 share a create bucket', async (t) => {
+test('[LOBBY-052] behind one trusted proxy two IPv6 addresses in one /64 share a create bucket', async (t) => {
   const ctx = await setup(t, { trustProxyHops: 1, createLimit: { capacity: 1, refillPerSec: 0 } });
   assert.equal((await tryCreate(ctx, viaProxy('2001:db8:1:2::1'))).ack.ok, true);
   assert.equal((await tryCreate(ctx, viaProxy('2001:db8:1:2::ffff'))).ack.error.code, 'RATE_LIMITED');
   assert.equal((await tryCreate(ctx, viaProxy('2001:db8:1:3::1'))).ack.ok, true);
 });
 
-test('behind one trusted proxy two IPv6 addresses in one /64 share a join-failure bucket', async (t) => {
+test('[LOBBY-052] behind one trusted proxy two IPv6 addresses in one /64 share a join-failure bucket', async (t) => {
   const ctx = await setup(t, { trustProxyHops: 1, joinFailLimit: { capacity: 1, refillPerSec: 0 } });
   assert.equal(await failedJoin(ctx, 'AAAAAA', viaProxy('2001:db8:1:2::1')), 'ROOM_NOT_FOUND');
   assert.equal(await failedJoin(ctx, 'AAAAAA', viaProxy('2001:db8:1:2::2')), 'RATE_LIMITED');
@@ -149,7 +149,7 @@ test('behind one trusted proxy two IPv6 addresses in one /64 share a join-failur
 
 /* ---------- Store cap and codes ---------- */
 
-test('a create past maxRooms gets TOO_MANY_ROOMS and is kicked, and a create works again once a room is gone', async (t) => {
+test('[LOBBY-002] a create past maxRooms gets TOO_MANY_ROOMS and is kicked, and a create works again once a room is gone', async (t) => {
   const store = createMemoryRoomStore();
   const ctx = await setup(t, { store, maxRooms: 1 });
   const a = await ctx.created();
@@ -178,7 +178,7 @@ test('a create refused with TOO_MANY_ROOMS still costs a create token', async (t
   assert.equal((await tryCreate(ctx)).ack.error.code, 'RATE_LIMITED');
 });
 
-test('a code collision is retried so two creates get different codes', async (t) => {
+test('[LOBBY-002] a code collision is retried so two creates get different codes', async (t) => {
   // 12 zeros: room 1 gets AAAAAA, room 2 first draws AAAAAA (taken), then BBBBBB.
   let calls = 0;
   const randomInt = () => (calls++ < 12 ? 0 : 1);
@@ -190,7 +190,7 @@ test('a code collision is retried so two creates get different codes', async (t)
   assert.equal(calls, 18);
 });
 
-test('ten taken codes in a row give TOO_MANY_ROOMS and the socket is kicked', async (t) => {
+test('[LOBBY-002] ten taken codes in a row give TOO_MANY_ROOMS and the socket is kicked', async (t) => {
   const ctx = await setup(t, { randomInt: () => 0 });
   await ctx.created();
   const { client, ack } = await tryCreate(ctx);

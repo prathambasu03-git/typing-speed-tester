@@ -193,13 +193,13 @@ describe('MP_CONSTANTS', () => {
   it('has no connectTimeoutMs, which milestone D removed', () => {
     assert.equal(Object.prototype.hasOwnProperty.call(MP_CONSTANTS, 'connectTimeoutMs'), false);
   });
-  it('sets wakeTimeoutMs to 90000', () => assert.equal(MP_CONSTANTS.wakeTimeoutMs, 90000));
-  it('sets localConnectTimeoutMs to 5000', () => assert.equal(MP_CONSTANTS.localConnectTimeoutMs, 5000));
+  it('[RACE-034] sets wakeTimeoutMs to 90000', () => assert.equal(MP_CONSTANTS.wakeTimeoutMs, 90000));
+  it('[RACE-034] sets localConnectTimeoutMs to 5000', () => assert.equal(MP_CONSTANTS.localConnectTimeoutMs, 5000));
   it('sets wakeRetryDelayMs to 3000', () => assert.equal(MP_CONSTANTS.wakeRetryDelayMs, 3000));
-  it('sets wakeNoticeDelayMs to 3000', () => assert.equal(MP_CONSTANTS.wakeNoticeDelayMs, 3000));
+  it('[RACE-033] sets wakeNoticeDelayMs to 3000', () => assert.equal(MP_CONSTANTS.wakeNoticeDelayMs, 3000));
   it('sets joinAckTimeoutMs to 10000', () => assert.equal(MP_CONSTANTS.joinAckTimeoutMs, 10000));
   it('sets ackTimeoutMs to 5000', () => assert.equal(MP_CONSTANTS.ackTimeoutMs, 5000));
-  it("sets localServerUrl to 'http://localhost:3000'", () => {
+  it("[RACE-031] sets localServerUrl to 'http://localhost:3000'", () => {
     assert.equal(MP_CONSTANTS.localServerUrl, 'http://localhost:3000');
   });
   it('cannot have its wake timeout changed at runtime', () => {
@@ -290,7 +290,7 @@ describe('pickServerUrl', () => {
   ];
   for (const [meta, page, expected] of rows) {
     const p = pages[page];
-    it(`returns ${label(expected)} for meta ${label(meta)} on a ${p.protocol}//${p.hostname || '(no host)'} page`, () => {
+    it(`[RACE-031][RACE-032] returns ${label(expected)} for meta ${label(meta)} on a ${p.protocol}//${p.hostname || '(no host)'} page`, () => {
       assert.equal(pickServerUrl(meta, { ...p }), expected);
     });
   }
@@ -311,8 +311,8 @@ describe('isLoopbackUrl', () => {
 });
 
 describe('connectBudgetMs', () => {
-  it("gives 5000 ms to 'http://localhost:3000'", () => assert.equal(connectBudgetMs('http://localhost:3000'), 5000));
-  it("gives 90000 ms to 'https://x.onrender.com'", () => assert.equal(connectBudgetMs('https://x.onrender.com'), 90000));
+  it("[RACE-034] gives 5000 ms to 'http://localhost:3000'", () => assert.equal(connectBudgetMs('http://localhost:3000'), 5000));
+  it("[RACE-034] gives 90000 ms to 'https://x.onrender.com'", () => assert.equal(connectBudgetMs('https://x.onrender.com'), 90000));
   it('gives 5000 ms to null', () => assert.equal(connectBudgetMs(null), 5000));
   it('gives 5000 ms to an invalid URL', () => assert.equal(connectBudgetMs('not a url'), 5000));
 });
@@ -918,7 +918,7 @@ describe('normalizeRoomCode', () => {
     ['k7qm0x', 'K7QM0X'],
   ];
   for (const [input, expected] of rows) {
-    it(`turns ${label(input)} into ${label(expected)}`, () => assert.equal(normalizeRoomCode(input), expected));
+    it(`[LOBBY-003] turns ${label(input)} into ${label(expected)}`, () => assert.equal(normalizeRoomCode(input), expected));
   }
   for (const value of [null, undefined, 5, {}, ['K7QM2X']]) {
     it(`returns '' for the non-string ${label(value)}`, () => assert.equal(normalizeRoomCode(value), ''));
@@ -942,14 +942,14 @@ describe('roomCodeInputError', () => {
   it('asks for a code when the input is only spaces', () => assert.equal(roomCodeInputError('  '), 'Enter a room code.'));
   it('asks for a code when the input is only hyphens', () => assert.equal(roomCodeInputError('--'), 'Enter a room code.'));
   it('asks for a code for a non-string input', () => assert.equal(roomCodeInputError(null), 'Enter a room code.'));
-  it("gives the format message for the short 'k7qm2'", () => {
+  it("[LOBBY-004] gives the format message for the short 'k7qm2'", () => {
     assert.equal(roomCodeInputError('k7qm2'), ROOM_CODE_FORMAT_MESSAGE);
   });
-  it("gives the format message for 'K7QM0X', which uses a 0", () => {
+  it("[LOBBY-004] gives the format message for 'K7QM0X', which uses a 0", () => {
     assert.equal(roomCodeInputError('K7QM0X'), ROOM_CODE_FORMAT_MESSAGE);
   });
-  it("gives the format message for 'k7q'", () => assert.equal(roomCodeInputError('k7q'), ROOM_CODE_FORMAT_MESSAGE));
-  it("gives '' for 'k7q-m2x', which normalises to a valid code", () => {
+  it("[LOBBY-004] gives the format message for 'k7q'", () => assert.equal(roomCodeInputError('k7q'), ROOM_CODE_FORMAT_MESSAGE));
+  it("[LOBBY-003] gives '' for 'k7q-m2x', which normalises to a valid code", () => {
     assert.equal(roomCodeInputError('k7q-m2x'), '');
   });
   it("gives '' for a valid canonical code", () => assert.equal(roomCodeInputError('K7QM2X'), ''));
@@ -977,7 +977,7 @@ describe('parseRoomHash', () => {
 
 describe('buildShareLink', () => {
   const PAGES = 'https://prathambasu03-git.github.io/typing-speed-tester/';
-  it('adds #room=CODE to the Pages URL', () => {
+  it('[LOBBY-010] adds #room=CODE to the Pages URL', () => {
     assert.equal(buildShareLink(PAGES, 'K7QM2X'), `${PAGES}#room=K7QM2X`);
   });
   it('replaces an old #room= hash', () => {
@@ -1061,13 +1061,13 @@ describe('canStartRace', () => {
       assert.equal(canStartRace(lobby({ phase, inRace: ['h', 'b'] }), 'h'), false);
     });
   }
-  it('is true in finished with 3 players when the host and B are ready', () => {
+  it('[LOBBY-031] is true in finished with 3 players when the host and B are ready', () => {
     assert.equal(canStartRace(lobby({ phase: 'finished', ids: ['h', 'b', 'c'], ready: ['h', 'b'] }), 'h'), true);
   });
-  it('is true in finished when the host is not ready but B is', () => {
+  it('[LOBBY-031] is true in finished when the host is not ready but B is', () => {
     assert.equal(canStartRace(lobby({ phase: 'finished', ids: ['h', 'b', 'c'], ready: ['b'] }), 'h'), true);
   });
-  it('is false in finished when only the host is ready', () => {
+  it('[LOBBY-031] is false in finished when only the host is ready', () => {
     assert.equal(canStartRace(lobby({ phase: 'finished', ids: ['h', 'b', 'c'], ready: ['h'] }), 'h'), false);
   });
   it('is false for a null room', () => assert.equal(canStartRace(null, 'h'), false));
@@ -1120,38 +1120,38 @@ describe('hostChangeText', () => {
   it("gives '' when the new hostId is null", () => {
     assert.equal(hostChangeText(prev, lobby({ hostId: null, ids: [] }), 'me', 'waiting'), '');
   });
-  it('tells a new host in client waiting with 2 players that they can start', () => {
+  it('[LOBBY-024] tells a new host in client waiting with 2 players that they can start', () => {
     assert.equal(hostChangeText(prev, lobby({ hostId: 'me', ids: ['me', 'c'] }), 'me', 'waiting'),
       'You are now the host. You can start the race.');
   });
-  it('tells a new host alone in client waiting to wait for one more player', () => {
+  it('[LOBBY-024] tells a new host alone in client waiting to wait for one more player', () => {
     assert.equal(hostChangeText(prev, lobby({ hostId: 'me', ids: ['me'] }), 'me', 'waiting'),
       'You are now the host. Waiting for at least one more player.');
   });
-  it('tells a new host in client waiting with too few ready to wait for Race again', () => {
+  it('[LOBBY-024] tells a new host in client waiting with too few ready to wait for Race again', () => {
     const room = lobby({ phase: 'finished', hostId: 'me', ids: ['me', 'c', 'd'], ready: ['me'] });
     assert.equal(hostChangeText(prev, room, 'me', 'waiting'),
       'You are now the host. Waiting for at least one more player to press Race again.');
   });
-  it('tells a new host in client finished to press Race again, then Start race', () => {
+  it('[LOBBY-024] tells a new host in client finished to press Race again, then Start race', () => {
     const room = lobby({ phase: 'finished', hostId: 'me', ids: ['me', 'c'], ready: [] });
     assert.equal(hostChangeText(prev, room, 'me', 'finished'), 'You are now the host. Press Race again, then Start race.');
   });
-  it('tells a new host in client running only that they are the host', () => {
+  it('[LOBBY-024] tells a new host in client running only that they are the host', () => {
     const room = lobby({ phase: 'racing', hostId: 'me', ids: ['me', 'c'], inRace: ['me', 'c'] });
     assert.equal(hostChangeText(prev, room, 'me', 'running'), 'You are now the host.');
   });
-  it('tells a new host in client countdown only that they are the host', () => {
+  it('[LOBBY-024] tells a new host in client countdown only that they are the host', () => {
     const room = lobby({ phase: 'countdown', hostId: 'me', ids: ['me', 'c'], inRace: ['me', 'c'] });
     assert.equal(hostChangeText(prev, room, 'me', 'countdown'), 'You are now the host.');
   });
-  it('tells a sitting-out new host they can start the next race when this one ends', () => {
+  it('[LOBBY-024] tells a sitting-out new host they can start the next race when this one ends', () => {
     const room = lobby({ phase: 'racing', hostId: 'me', ids: ['me', 'c', 'd'], inRace: ['c', 'd'] });
     assert.equal(hostChangeText(prev, room, 'me', 'waiting'),
       'You are now the host. You can start the next race when this one ends.');
   });
   for (const clientPhase of ['waiting', 'finished']) {
-    it(`tells others in client ${clientPhase} that "Player 3 is now the host."`, () => {
+    it(`[LOBBY-024] tells others in client ${clientPhase} that "Player 3 is now the host."`, () => {
       const room = lobby({ hostId: 'c', ids: ['x', 'me', 'c'] }); // c is slot 3
       assert.equal(hostChangeText(prev, room, 'me', clientPhase), 'Player 3 is now the host.');
     });

@@ -33,7 +33,7 @@ async function finishRace(clients) {
 
 /* ---------- Create ---------- */
 
-test('room:create answers ok with a valid code, the creator as host, phase waiting and lobby time left', async (t) => {
+test('[LOBBY-001][LOBBY-020] room:create answers ok with a valid code, the creator as host, phase waiting and lobby time left', async (t) => {
   const ctx = await setup(t);
   const a = await ctx.client();
   const { ack, index } = await emitWithIndex(a, 'room:create', {});
@@ -65,7 +65,7 @@ test('two creates from two sockets get two different rooms', async (t) => {
   assert.equal(b.joinAck.room.hostId, b.playerId);
 });
 
-test('room:create with a bad payload gets BAD_PAYLOAD and the socket is kicked', async (t) => {
+test('[RACE-040] room:create with a bad payload gets BAD_PAYLOAD and the socket is kicked', async (t) => {
   const ctx = await setup(t);
   for (const payload of [null, 'x', 1, []]) {
     const c = await ctx.client();
@@ -110,7 +110,7 @@ test('a socket in a room that sends a bad create payload gets BAD_PAYLOAD and is
 
 /* ---------- Join ---------- */
 
-test('a second player joins by code and both get room:state with two players, the creator as host', async (t) => {
+test('[LOBBY-020] a second player joins by code and both get room:state with two players, the creator as host', async (t) => {
   const ctx = await setup(t);
   const a = await ctx.created();
   const b = await ctx.client();
@@ -166,7 +166,7 @@ test('codes with forbidden characters, spaces, hyphens or the wrong length get B
   }
 });
 
-test('a join payload with a non-string or too long code gets BAD_PAYLOAD and the socket is kicked', async (t) => {
+test('[RACE-040] a join payload with a non-string or too long code gets BAD_PAYLOAD and the socket is kicked', async (t) => {
   const ctx = await setup(t);
   for (const payload of [{ code: 5 }, {}, { code: '' }, { code: 'A'.repeat(17) }, { code: null }]) {
     const c = await ctx.client();
@@ -175,7 +175,7 @@ test('a join payload with a non-string or too long code gets BAD_PAYLOAD and the
   }
 });
 
-test('four players fit, a fifth gets ROOM_FULL and is kicked, and the race of four ends with places 1 to 4', async (t) => {
+test('[LOBBY-006] four players fit, a fifth gets ROOM_FULL and is kicked, and the race of four ends with places 1 to 4', async (t) => {
   const ctx = await setup(t);
   const players = await ctx.lobby(4);
   assert.deepEqual(players[3].joinAck.room.players.map((p) => p.slot), [1, 2, 3, 4]);
@@ -197,7 +197,7 @@ test('four players fit, a fifth gets ROOM_FULL and is kicked, and the race of fo
   );
 });
 
-test('a fifth player joining while four are racing gets ROOM_FULL, not RACE_IN_PROGRESS', async (t) => {
+test('[LOBBY-007] a fifth player joining while four are racing gets ROOM_FULL, not RACE_IN_PROGRESS', async (t) => {
   const ctx = await setup(t);
   await ctx.racing(4);
   const fifth = await ctx.client();
@@ -205,7 +205,7 @@ test('a fifth player joining while four are racing gets ROOM_FULL, not RACE_IN_P
   assert.equal(await fifth.disconnected, 'io server disconnect');
 });
 
-test('a fifth player joining during the countdown of four gets ROOM_FULL', async (t) => {
+test('[LOBBY-007] a fifth player joining during the countdown of four gets ROOM_FULL', async (t) => {
   const ctx = await setup(t, { countdownMs: 500 });
   await ctx.lobby(4);
   await ctx.start();
@@ -213,7 +213,7 @@ test('a fifth player joining during the countdown of four gets ROOM_FULL', async
   assert.equal((await fifth.join(ctx.code)).error.code, 'ROOM_FULL');
 });
 
-test('joining a room that is counting down with a free seat gets RACE_IN_PROGRESS and the socket is kicked', async (t) => {
+test('[LOBBY-007] joining a room that is counting down with a free seat gets RACE_IN_PROGRESS and the socket is kicked', async (t) => {
   const ctx = await setup(t, { countdownMs: 500 });
   await ctx.lobby(2);
   await ctx.start();
@@ -222,7 +222,7 @@ test('joining a room that is counting down with a free seat gets RACE_IN_PROGRES
   assert.equal(await c.disconnected, 'io server disconnect');
 });
 
-test('joining a room that is racing with a free seat gets RACE_IN_PROGRESS and the socket is kicked', async (t) => {
+test('[LOBBY-007] joining a room that is racing with a free seat gets RACE_IN_PROGRESS and the socket is kicked', async (t) => {
   const ctx = await setup(t);
   await ctx.racing(2);
   const c = await ctx.client();
@@ -230,7 +230,7 @@ test('joining a room that is racing with a free seat gets RACE_IN_PROGRESS and t
   assert.equal(await c.disconnected, 'io server disconnect');
 });
 
-test('a player who leaves can join again as a new player with a new id', async (t) => {
+test('[RACE-022] a player who leaves can join again as a new player with a new id', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.lobby(2);
   await b.close();
@@ -242,7 +242,7 @@ test('a player who leaves can join again as a new player with a new id', async (
 
 /* ---------- Start ---------- */
 
-test('a non-host room:start gets NOT_HOST and nothing starts', async (t) => {
+test('[LOBBY-022] a non-host room:start gets NOT_HOST and nothing starts', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.lobby(2);
   const ack = await b.start();
@@ -311,7 +311,7 @@ test('room:start with a bad payload gets BAD_PAYLOAD before NOT_IN_ROOM', async 
   assert.equal(c.socket.connected, true);
 });
 
-test('room:start without an ack gets game:error BAD_PAYLOAD and starts nothing', async (t) => {
+test('[RACE-040] room:start without an ack gets game:error BAD_PAYLOAD and starts nothing', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.lobby(2);
   a.socket.emit('room:start', {});
@@ -333,7 +333,7 @@ test('a host start with three players seats all three', async (t) => {
 
 /* ---------- Lobby timer ---------- */
 
-test('a lobby with no start expires: every player gets ROOM_EXPIRED, is disconnected, and the code is gone', async (t) => {
+test('[LOBBY-040][LOBBY-042] a lobby with no start expires: every player gets ROOM_EXPIRED, is disconnected, and the code is gone', async (t) => {
   const store = createMemoryRoomStore();
   const ctx = await setup(t, { store, lobbyTimeoutMs: 200 });
   const [a, b] = await ctx.lobby(2);
@@ -363,7 +363,7 @@ test('ROOM_EXPIRED arrives before the disconnect', async (t) => {
   assert.equal(a.events[1].payload.code, 'ROOM_EXPIRED');
 });
 
-test('room:extend restarts the lobby timer, answers with fresh time and sends room:state to everyone', async (t) => {
+test('[LOBBY-040] room:extend restarts the lobby timer, answers with fresh time and sends room:state to everyone', async (t) => {
   const lobbyTimeoutMs = 400;
   const ctx = await setup(t, { lobbyTimeoutMs });
   const [a, b] = await ctx.lobby(2);
@@ -386,7 +386,7 @@ test('room:extend restarts the lobby timer, answers with fresh time and sends ro
   await a.waitFor('game:error', (e) => e.code === 'ROOM_EXPIRED', 1500);
 });
 
-test('a join restarts the lobby timer', async (t) => {
+test('[LOBBY-040] a join restarts the lobby timer', async (t) => {
   const lobbyTimeoutMs = 400;
   const ctx = await setup(t, { lobbyTimeoutMs });
   const a = await ctx.created();

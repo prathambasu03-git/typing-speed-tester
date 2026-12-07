@@ -43,44 +43,44 @@ test('validateProgress accepts non-ASCII text such as an accent and an emoji', (
   assert.equal(validateProgress({ seq: 1, keys: 'é😀' }).ok, true);
 });
 
-test('validateProgress drops client-sent scores and flags from the value', () => {
+test('[RACE-011] validateProgress drops client-sent scores and flags from the value', () => {
   const result = validateProgress({ seq: 1, keys: 'a', wpm: 999, finished: true, timeMs: 1 });
   assert.deepEqual(result, { ok: true, value: { seq: 1, keys: 'a' } });
 });
 
-test('validateProgress rejects payloads that are not plain objects', () => {
+test('[RACE-040] validateProgress rejects payloads that are not plain objects', () => {
   for (const payload of [null, undefined, [], 'x', 1, true]) assertBad(validateProgress(payload), String(payload));
 });
 
-test('validateProgress rejects an object with missing fields', () => {
+test('[RACE-040] validateProgress rejects an object with missing fields', () => {
   assertBad(validateProgress({}));
   assertBad(validateProgress({ seq: 1 }));
   assertBad(validateProgress({ keys: 'a' }));
 });
 
-test('validateProgress rejects a seq that is not an integer in 1..SEQ_MAX', () => {
+test('[RACE-040] validateProgress rejects a seq that is not an integer in 1..SEQ_MAX', () => {
   for (const seq of [0, -1, 1.5, '1', 2147483648, NaN, Infinity, null, true]) {
     assertBad(validateProgress({ seq, keys: 'a' }), `seq ${String(seq)}`);
   }
 });
 
-test('validateProgress rejects keys that are empty, 65 units long or not a string', () => {
+test('[RACE-040] validateProgress rejects keys that are empty, 65 units long or not a string', () => {
   for (const keys of ['', 'a'.repeat(65), 123, null, ['a'], { 0: 'a' }]) {
     assertBad(validateProgress({ seq: 1, keys }), `keys ${JSON.stringify(keys)}`);
   }
 });
 
-test('validateProgress rejects a huge keys string', () => {
+test('[RACE-040] validateProgress rejects a huge keys string', () => {
   assertBad(validateProgress({ seq: 1, keys: 'a'.repeat(100000) }));
 });
 
-test('validateProgress rejects control characters other than Backspace', () => {
+test('[RACE-040] validateProgress rejects control characters other than Backspace', () => {
   for (const keys of ['a\nb', 'a\u0000', '\u007f', '\t', '\r', '\u0007', '\u001b', '\u0085', '\u009f']) {
     assertBad(validateProgress({ seq: 1, keys }), JSON.stringify(keys));
   }
 });
 
-test('validateProgress rejects a lone surrogate', () => {
+test('[RACE-040] validateProgress rejects a lone surrogate', () => {
   assertBad(validateProgress({ seq: 1, keys: '\ud800' }));
   assertBad(validateProgress({ seq: 1, keys: 'a\udc00' }));
 });
@@ -100,7 +100,7 @@ test('the empty-payload validators ignore extra fields', () => {
   }
 });
 
-test('the empty-payload validators reject null, arrays, strings and numbers', () => {
+test('[RACE-040] the empty-payload validators reject null, arrays, strings and numbers', () => {
   for (const fn of EMPTY_PAYLOAD_VALIDATORS) {
     for (const payload of [null, [], 'x', 1, true]) assertBad(fn(payload), `${fn.name} ${JSON.stringify(payload)}`);
   }
@@ -121,12 +121,12 @@ test('validateJoin accepts a 16-character code and rejects a 17-character one', 
   assertBad(validateJoin({ code: 'a'.repeat(17) }));
 });
 
-test('validateJoin rejects a missing, empty, non-string or huge code', () => {
+test('[RACE-040] validateJoin rejects a missing, empty, non-string or huge code', () => {
   for (const payload of [{}, { code: '' }, { code: 123 }, { code: null }, { code: ['K7QM2X'] }, { code: 'A'.repeat(100000) }]) {
     assertBad(validateJoin(payload), JSON.stringify(payload).slice(0, 40));
   }
 });
 
-test('validateJoin rejects payloads that are not plain objects', () => {
+test('[RACE-040] validateJoin rejects payloads that are not plain objects', () => {
   for (const payload of [null, [], undefined, 'K7QM2X', 1, true]) assertBad(validateJoin(payload), String(payload));
 });

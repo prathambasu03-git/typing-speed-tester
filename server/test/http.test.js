@@ -19,7 +19,7 @@ function outcome(client) {
 
 /* ---------- HTTP ---------- */
 
-test('GET /health answers 200 with status ok as JSON', async (t) => {
+test('[RACE-035] GET /health answers 200 with status ok as JSON', async (t) => {
   const ctx = await setup(t);
   const res = await fetch(`${ctx.url}/health`);
   assert.equal(res.status, 200);
@@ -52,26 +52,26 @@ test('the Socket.io client script is served at /socket.io/socket.io.js', async (
 
 /* ---------- Origin check ---------- */
 
-test('a socket from a foreign origin is refused with connect_error', async (t) => {
+test('[RACE-043] a socket from a foreign origin is refused with connect_error', async (t) => {
   const ctx = await setup(t);
   const c = ctx.rawClient({ extraHeaders: { origin: 'https://evil.example' } });
   assert.equal(await outcome(c), 'refused');
 });
 
-test('a socket from the GitHub Pages origin connects', async (t) => {
+test('[RACE-043] a socket from the GitHub Pages origin connects', async (t) => {
   const ctx = await setup(t, { allowLocalhost: false });
   const c = ctx.rawClient({ extraHeaders: { origin: PAGES } });
   assert.equal(await outcome(c), 'connected');
 });
 
-test('a socket from localhost connects only when localhost is allowed', async (t) => {
+test('[RACE-043] a socket from localhost connects only when localhost is allowed', async (t) => {
   const open = await setup(t, { allowLocalhost: true });
   assert.equal(await outcome(open.rawClient({ extraHeaders: { origin: 'http://localhost:8080' } })), 'connected');
   const closed = await setup(t, { allowLocalhost: false });
   assert.equal(await outcome(closed.rawClient({ extraHeaders: { origin: 'http://localhost:8080' } })), 'refused');
 });
 
-test('a socket from the null origin connects only when the null origin is allowed', async (t) => {
+test('[RACE-043] a socket from the null origin connects only when the null origin is allowed', async (t) => {
   const strict = await setup(t);
   assert.equal(await outcome(strict.rawClient({ extraHeaders: { origin: 'null' } })), 'refused');
   const dev = await setup(t, { allowNullOrigin: true });
@@ -84,7 +84,7 @@ test('a socket from a custom CORS origin list connects only for listed origins',
   assert.equal(await outcome(ctx.rawClient({ extraHeaders: { origin: PAGES } })), 'refused');
 });
 
-test('a polling handshake from a foreign origin is refused over HTTP', async (t) => {
+test('[RACE-043] a polling handshake from a foreign origin is refused over HTTP', async (t) => {
   const ctx = await setup(t);
   const res = await fetch(`${ctx.url}/socket.io/?EIO=4&transport=polling`, {
     headers: { origin: 'https://evil.example' },
@@ -94,7 +94,7 @@ test('a polling handshake from a foreign origin is refused over HTTP', async (t)
   assert.equal(res.headers.get('access-control-allow-origin'), null);
 });
 
-test('a polling handshake from the GitHub Pages origin gets a matching CORS header', async (t) => {
+test('[RACE-043] a polling handshake from the GitHub Pages origin gets a matching CORS header', async (t) => {
   const ctx = await setup(t);
   const res = await fetch(`${ctx.url}/socket.io/?EIO=4&transport=polling`, { headers: { origin: PAGES } });
   await res.arrayBuffer();
@@ -104,7 +104,7 @@ test('a polling handshake from the GitHub Pages origin gets a matching CORS head
 
 /* ---------- Per-IP connection cap ---------- */
 
-test('connections past the per-IP cap are refused', async (t) => {
+test('[RACE-044] connections past the per-IP cap are refused', async (t) => {
   const ctx = await setup(t, { maxConnectionsPerIp: 2 });
   await ctx.client();
   await ctx.client();
@@ -132,7 +132,7 @@ test('refused connections do not use up the per-IP cap', async (t) => {
   assert.equal(await outcome(ctx.rawClient()), 'connected');
 });
 
-test('connections opened at the same time still respect the per-IP cap', async (t) => {
+test('[RACE-044] connections opened at the same time still respect the per-IP cap', async (t) => {
   const ctx = await setup(t, { maxConnectionsPerIp: 2 });
   const clients = Array.from({ length: 5 }, () => ctx.rawClient());
   const results = await Promise.all(clients.map(outcome));
@@ -158,13 +158,13 @@ function serverSideClose(ctx, client) {
   return new Promise((resolve) => raw.once('close', resolve));
 }
 
-test('with one trusted hop, clients with different forwarded addresses each get their own slot', async (t) => {
+test('[RACE-044] with one trusted hop, clients with different forwarded addresses each get their own slot', async (t) => {
   const ctx = await setup(t, PROXY_OPTIONS);
   assert.equal(await outcome(ctx.rawClient(viaProxy('203.0.113.1'))), 'connected');
   assert.equal(await outcome(ctx.rawClient(viaProxy('203.0.113.2'))), 'connected');
 });
 
-test('with one trusted hop, a second client with the same forwarded address is refused', async (t) => {
+test('[RACE-044] with one trusted hop, a second client with the same forwarded address is refused', async (t) => {
   const ctx = await setup(t, PROXY_OPTIONS);
   await ctx.client(viaProxy('203.0.113.1'));
   await ctx.client(viaProxy('203.0.113.2'));
@@ -182,19 +182,19 @@ test('with one trusted hop, a forwarded address gets its slot back after its cli
   assert.equal(await outcome(ctx.rawClient(viaProxy('203.0.113.1'))), 'connected');
 });
 
-test('with one trusted hop, a client-written entry left of the proxy entry does not dodge the cap', async (t) => {
+test('[RACE-044] with one trusted hop, a client-written entry left of the proxy entry does not dodge the cap', async (t) => {
   const ctx = await setup(t, PROXY_OPTIONS);
   await ctx.client(viaProxy('203.0.113.1'));
   assert.equal(await outcome(ctx.rawClient(viaProxy('203.0.113.9, 203.0.113.1'))), 'refused');
 });
 
-test('with one trusted hop, two forwarded IPv6 addresses in one /64 share a connection slot', async (t) => {
+test('[LOBBY-052] with one trusted hop, two forwarded IPv6 addresses in one /64 share a connection slot', async (t) => {
   const ctx = await setup(t, PROXY_OPTIONS);
   await ctx.client(viaProxy('2001:db8:1:2::1'));
   assert.equal(await outcome(ctx.rawClient(viaProxy('2001:db8:1:2::abcd'))), 'refused');
 });
 
-test('with one trusted hop, a forwarded IPv6 address in a different /64 gets its own slot', async (t) => {
+test('[LOBBY-052] with one trusted hop, a forwarded IPv6 address in a different /64 gets its own slot', async (t) => {
   const ctx = await setup(t, PROXY_OPTIONS);
   await ctx.client(viaProxy('2001:db8:1:2::1'));
   assert.equal(await outcome(ctx.rawClient(viaProxy('2001:db8:1:3::1'))), 'connected');
@@ -210,7 +210,7 @@ test('with one trusted hop, the /64 slot is freed when its client disconnects', 
   assert.equal(await outcome(ctx.rawClient(viaProxy('2001:db8:1:2::2'))), 'connected');
 });
 
-test('with no trusted hops, a different forwarded address does not dodge the cap', async (t) => {
+test('[RACE-044] with no trusted hops, a different forwarded address does not dodge the cap', async (t) => {
   const ctx = await setup(t, { maxConnectionsPerIp: 1 });
   await ctx.client(viaProxy('203.0.113.1'));
   assert.equal(await outcome(ctx.rawClient(viaProxy('203.0.113.2'))), 'refused');

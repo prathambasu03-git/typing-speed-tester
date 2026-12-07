@@ -34,7 +34,7 @@ function indexOfEvent(client, name, from = 0) {
 
 /* ---------- Full race ---------- */
 
-test('two clients race the same passage from create and join to results', async (t) => {
+test('[RACE-001][RACE-002][RACE-004][RACE-005] two clients race the same passage from create and join to results', async (t) => {
   const ctx = await setup(t);
 
   // A creates a room and waits.
@@ -142,7 +142,7 @@ test('two clients race the same passage from create and join to results', async 
   }
 });
 
-test('the race:end results carry the server-computed numbers', async (t) => {
+test('[RACE-005][RACE-010][RACE-011] the race:end results carry the server-computed numbers', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.racing();
   a.progress(1, 'ax\bb cd');
@@ -198,7 +198,7 @@ test('race:countdown announces the configured countdown and time limit', async (
   assert.deepEqual(start.payload, { raceTimeLimitMs: 1500 });
 });
 
-test('race:start does not arrive before the countdown has elapsed', async (t) => {
+test('[RACE-001] race:start does not arrive before the countdown has elapsed', async (t) => {
   const countdownMs = 150;
   const ctx = await setup(t, { countdownMs });
   const [, b] = await ctx.lobby(2);
@@ -210,7 +210,7 @@ test('race:start does not arrive before the countdown has elapsed', async (t) =>
   assert.ok(start.at - startedAt >= countdownMs - TIMING_SLACK_MS);
 });
 
-test('the server default countdown of 3000 ms is announced in race:countdown', async (t) => {
+test('[RACE-001] the server default countdown of 3000 ms is announced in race:countdown', async (t) => {
   const ctx = await setup(t, { countdownMs: undefined, raceTimeLimitMs: undefined });
   const [, b] = await ctx.lobby(2);
   await ctx.start();
@@ -276,7 +276,7 @@ test('progress in a rematch race starts again from seq 1 and zero', async (t) =>
 
 /* ---------- Time limit ---------- */
 
-test('a race nobody finishes ends at the time limit ordered by correct characters', async (t) => {
+test('[RACE-004][RACE-006] a race nobody finishes ends at the time limit ordered by correct characters', async (t) => {
   const raceTimeLimitMs = 300;
   const ctx = await setup(t, { raceTimeLimitMs });
   const [a, b] = await ctx.racing();
@@ -378,7 +378,7 @@ test('a new player joining after a lone rematch does not start a race until the 
   await c.waitFor('race:start');
 });
 
-test('a player joining a finished room moves it to waiting once the remaining player rematches', async (t) => {
+test('[LOBBY-008] a player joining a finished room moves it to waiting once the remaining player rematches', async (t) => {
   const ctx = await setup(t);
   const [a, b] = await ctx.racing();
   a.progress(1, FIXED_PASSAGE);
@@ -409,7 +409,7 @@ test('a player joining a finished room moves it to waiting once the remaining pl
   await c.waitFor('race:start');
 });
 
-test('the race clock starts when the countdown timer actually fires, not when it was scheduled', async (t) => {
+test('[RACE-011] the race clock starts when the countdown timer actually fires, not when it was scheduled', async (t) => {
   // An injected clock lets the test simulate a timer that fires late.
   let fakeNow = 0;
   const ctx = await setup(t, { countdownMs: 200, now: () => fakeNow });
@@ -425,7 +425,7 @@ test('the race clock starts when the countdown timer actually fires, not when it
   assert.equal(finish.payload.wpm, expectedWpm(5, 2000));
 });
 
-test('a time-limit end lists the finisher first and the unfinished player second', async (t) => {
+test('[RACE-004][RACE-006] a time-limit end lists the finisher first and the unfinished player second', async (t) => {
   const ctx = await setup(t, { raceTimeLimitMs: 300 });
   const [a, b] = await ctx.racing();
   b.progress(1, FIXED_PASSAGE);

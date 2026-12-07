@@ -101,74 +101,74 @@ describe('isValidDuration', () => {
 });
 
 describe('isValidRecord', () => {
-  it('accepts a well-formed record', () => {
+  it('[SOLO-022] accepts a well-formed record', () => {
     assert.equal(isValidRecord(record()), true);
   });
 
   describe('wpm boundaries', () => {
-    it('accepts wpm 0', () => assert.equal(isValidRecord(record({ wpm: 0 })), true));
-    it('accepts wpm 1000', () => assert.equal(isValidRecord(record({ wpm: 1000 })), true));
-    it('rejects wpm 1000.1', () => assert.equal(isValidRecord(record({ wpm: 1000.1 })), false));
-    it('rejects wpm -0.1', () => assert.equal(isValidRecord(record({ wpm: -0.1 })), false));
-    it('rejects wpm NaN', () => assert.equal(isValidRecord(record({ wpm: NaN })), false));
-    it('rejects wpm Infinity', () => assert.equal(isValidRecord(record({ wpm: Infinity })), false));
-    it('rejects wpm given as the string "50"', () => assert.equal(isValidRecord(record({ wpm: '50' })), false));
+    it('[SOLO-022] accepts wpm 0', () => assert.equal(isValidRecord(record({ wpm: 0 })), true));
+    it('[SOLO-022] accepts wpm 1000', () => assert.equal(isValidRecord(record({ wpm: 1000 })), true));
+    it('[SOLO-022] rejects wpm 1000.1', () => assert.equal(isValidRecord(record({ wpm: 1000.1 })), false));
+    it('[SOLO-022] rejects wpm -0.1', () => assert.equal(isValidRecord(record({ wpm: -0.1 })), false));
+    it('[SOLO-022] rejects wpm NaN', () => assert.equal(isValidRecord(record({ wpm: NaN })), false));
+    it('[SOLO-022] rejects wpm Infinity', () => assert.equal(isValidRecord(record({ wpm: Infinity })), false));
+    it('[SOLO-022] rejects wpm given as the string "50"', () => assert.equal(isValidRecord(record({ wpm: '50' })), false));
   });
 
   describe('accuracy boundaries', () => {
-    it('accepts accuracy 0', () => assert.equal(isValidRecord(record({ accuracy: 0 })), true));
-    it('accepts accuracy 100', () => assert.equal(isValidRecord(record({ accuracy: 100 })), true));
-    it('rejects accuracy 100.1', () => assert.equal(isValidRecord(record({ accuracy: 100.1 })), false));
-    it('rejects accuracy -0.1', () => assert.equal(isValidRecord(record({ accuracy: -0.1 })), false));
-    it('rejects accuracy NaN', () => assert.equal(isValidRecord(record({ accuracy: NaN })), false));
-    it('rejects accuracy -Infinity', () => assert.equal(isValidRecord(record({ accuracy: -Infinity })), false));
-    it('rejects accuracy given as the string "50"', () => assert.equal(isValidRecord(record({ accuracy: '50' })), false));
+    it('[SOLO-022] accepts accuracy 0', () => assert.equal(isValidRecord(record({ accuracy: 0 })), true));
+    it('[SOLO-022] accepts accuracy 100', () => assert.equal(isValidRecord(record({ accuracy: 100 })), true));
+    it('[SOLO-022] rejects accuracy 100.1', () => assert.equal(isValidRecord(record({ accuracy: 100.1 })), false));
+    it('[SOLO-022] rejects accuracy -0.1', () => assert.equal(isValidRecord(record({ accuracy: -0.1 })), false));
+    it('[SOLO-022] rejects accuracy NaN', () => assert.equal(isValidRecord(record({ accuracy: NaN })), false));
+    it('[SOLO-022] rejects accuracy -Infinity', () => assert.equal(isValidRecord(record({ accuracy: -Infinity })), false));
+    it('[SOLO-022] rejects accuracy given as the string "50"', () => assert.equal(isValidRecord(record({ accuracy: '50' })), false));
   });
 
   describe('duration and date', () => {
-    it('rejects a duration that is not allowed', () => assert.equal(isValidRecord(record({ duration: 45 })), false));
-    it('rejects a duration given as a string', () => assert.equal(isValidRecord(record({ duration: '30' })), false));
-    it('rejects a date given as a string', () => assert.equal(isValidRecord(record({ date: '2024-01-01' })), false));
-    it('rejects a NaN date', () => assert.equal(isValidRecord(record({ date: NaN })), false));
-    it('rejects an Infinity date', () => assert.equal(isValidRecord(record({ date: Infinity })), false));
+    it('[SOLO-022] rejects a duration that is not allowed', () => assert.equal(isValidRecord(record({ duration: 45 })), false));
+    it('[SOLO-022] rejects a duration given as a string', () => assert.equal(isValidRecord(record({ duration: '30' })), false));
+    it('[SOLO-022] rejects a date given as a string', () => assert.equal(isValidRecord(record({ date: '2024-01-01' })), false));
+    it('[SOLO-022] rejects a NaN date', () => assert.equal(isValidRecord(record({ date: NaN })), false));
+    it('[SOLO-022] rejects an Infinity date', () => assert.equal(isValidRecord(record({ date: Infinity })), false));
   });
 
   describe('missing fields', () => {
     for (const field of ['wpm', 'accuracy', 'duration', 'date']) {
-      it(`rejects a record without "${field}"`, () => {
+      it(`[SOLO-022] rejects a record without "${field}"`, () => {
         const r = record();
         delete r[field];
         assert.equal(isValidRecord(r), false);
       });
     }
 
-    it('rejects an empty object', () => assert.equal(isValidRecord({}), false));
+    it('[SOLO-022] rejects an empty object', () => assert.equal(isValidRecord({}), false));
   });
 
   describe('values that are not records', () => {
-    it('rejects null', () => assert.equal(isValidRecord(null), false));
-    it('rejects undefined', () => assert.equal(isValidRecord(undefined), false));
-    it('rejects an array', () => assert.equal(isValidRecord([60, 95, 30, 1700000000000]), false));
-    it('rejects a number', () => assert.equal(isValidRecord(60), false));
-    it('rejects a string', () => assert.equal(isValidRecord('{"wpm":60}'), false));
-    it('rejects a boolean', () => assert.equal(isValidRecord(true), false));
+    it('[SOLO-022] rejects null', () => assert.equal(isValidRecord(null), false));
+    it('[SOLO-022] rejects undefined', () => assert.equal(isValidRecord(undefined), false));
+    it('[SOLO-022] rejects an array', () => assert.equal(isValidRecord([60, 95, 30, 1700000000000]), false));
+    it('[SOLO-022] rejects a number', () => assert.equal(isValidRecord(60), false));
+    it('[SOLO-022] rejects a string', () => assert.equal(isValidRecord('{"wpm":60}'), false));
+    it('[SOLO-022] rejects a boolean', () => assert.equal(isValidRecord(true), false));
   });
 });
 
 describe('calculateWpm', () => {
-  it('turns 250 characters in one minute into 50 wpm', () => {
+  it('[SOLO-010] turns 250 characters in one minute into 50 wpm', () => {
     assert.equal(calculateWpm(250, 60000), 50);
   });
 
-  it('scales with time: 250 characters in 30 seconds is 100 wpm', () => {
+  it('[SOLO-010] scales with time: 250 characters in 30 seconds is 100 wpm', () => {
     assert.equal(calculateWpm(250, 30000), 100);
   });
 
-  it('returns 0 for zero characters', () => {
+  it('[SOLO-015] returns 0 for zero characters', () => {
     assert.equal(calculateWpm(0, 60000), 0);
   });
 
-  it('returns 0 when no time has elapsed', () => {
+  it('[SOLO-015] returns 0 when no time has elapsed', () => {
     assert.equal(calculateWpm(100, 0), 0);
   });
 
@@ -176,37 +176,37 @@ describe('calculateWpm', () => {
     assert.equal(calculateWpm(100, -5000), 0);
   });
 
-  it('returns 0, never NaN, for a NaN elapsed time', () => {
+  it('[SOLO-015] returns 0, never NaN, for a NaN elapsed time', () => {
     assert.equal(calculateWpm(100, NaN), 0);
   });
 
-  it('returns 0, never NaN, for a NaN character count', () => {
+  it('[SOLO-015] returns 0, never NaN, for a NaN character count', () => {
     assert.equal(calculateWpm(NaN, 60000), 0);
   });
 
-  it('returns 0, never Infinity, for an infinite character count', () => {
+  it('[SOLO-015] returns 0, never Infinity, for an infinite character count', () => {
     assert.equal(calculateWpm(Infinity, 60000), 0);
   });
 
-  it('returns 0, never NaN, for infinite characters over infinite time', () => {
+  it('[SOLO-015] returns 0, never NaN, for infinite characters over infinite time', () => {
     assert.equal(calculateWpm(Infinity, Infinity), 0);
   });
 
-  it('returns 0 when called with no arguments', () => {
+  it('[SOLO-015] returns 0 when called with no arguments', () => {
     assert.equal(calculateWpm(), 0);
   });
 });
 
 describe('calculateAccuracy', () => {
-  it('returns 100 when every keystroke was correct', () => {
+  it('[SOLO-012] returns 100 when every keystroke was correct', () => {
     assert.equal(calculateAccuracy(50, 50), 100);
   });
 
-  it('returns 0 when no keystroke was correct', () => {
+  it('[SOLO-012] returns 0 when no keystroke was correct', () => {
     assert.equal(calculateAccuracy(0, 50), 0);
   });
 
-  it('returns 0 when nothing was typed', () => {
+  it('[SOLO-015] returns 0 when nothing was typed', () => {
     assert.equal(calculateAccuracy(0, 0), 0);
   });
 
@@ -221,15 +221,15 @@ describe('calculateAccuracy', () => {
     assert.equal(Number.isInteger(accuracy), false);
   });
 
-  it('returns 0, never NaN, for a NaN total', () => {
+  it('[SOLO-015] returns 0, never NaN, for a NaN total', () => {
     assert.equal(calculateAccuracy(5, NaN), 0);
   });
 
-  it('returns 0, never NaN, for a NaN correct count', () => {
+  it('[SOLO-015] returns 0, never NaN, for a NaN correct count', () => {
     assert.equal(calculateAccuracy(NaN, 10), 0);
   });
 
-  it('returns 0, never NaN, for an infinite total and infinite correct count', () => {
+  it('[SOLO-015] returns 0, never NaN, for an infinite total and infinite correct count', () => {
     assert.equal(calculateAccuracy(Infinity, Infinity), 0);
   });
 });
@@ -248,36 +248,36 @@ describe('computeStats', () => {
     assert.equal(stats.incorrectChars, 1);
   });
 
-  it('bases wpm on correct characters and rawWpm on all keystrokes', () => {
+  it('[SOLO-010][SOLO-011] bases wpm on correct characters and rawWpm on all keystrokes', () => {
     const results = [...Array(250).fill('correct'), ...Array(50).fill('incorrect')];
     const stats = computeStats(snapshot({ results, totalKeystrokes: 300, correctKeystrokes: 250 }), ONE_MINUTE);
     assert.equal(stats.wpm, 50);
     assert.equal(stats.rawWpm, 60);
   });
 
-  it('rounds wpm and rawWpm to whole numbers', () => {
+  it('[SOLO-010][SOLO-011] rounds wpm and rawWpm to whole numbers', () => {
     // 13 chars in one minute = 2.6 wpm -> 3; 12 keystrokes = 2.4 wpm -> 2.
     const stats = computeStats(snapshot({ results: Array(13).fill('correct'), totalKeystrokes: 12 }), ONE_MINUTE);
     assert.equal(stats.wpm, 3);
     assert.equal(stats.rawWpm, 2);
   });
 
-  it('floors accuracy so a single mistake keeps it below 100 (249 of 250 is 99)', () => {
+  it('[SOLO-012] floors accuracy so a single mistake keeps it below 100 (249 of 250 is 99)', () => {
     const stats = computeStats(snapshot({ totalKeystrokes: 250, correctKeystrokes: 249 }), ONE_MINUTE);
     assert.equal(stats.accuracy, 99);
   });
 
-  it('does not lose a point to float error (57 of 100 is exactly 57, not 56)', () => {
+  it('[SOLO-012] does not lose a point to float error (57 of 100 is exactly 57, not 56)', () => {
     const stats = computeStats(snapshot({ totalKeystrokes: 100, correctKeystrokes: 57 }), ONE_MINUTE);
     assert.equal(stats.accuracy, 57);
   });
 
-  it('reports 100 accuracy for a perfect run (3 of 3)', () => {
+  it('[SOLO-012] reports 100 accuracy for a perfect run (3 of 3)', () => {
     const stats = computeStats(snapshot({ totalKeystrokes: 3, correctKeystrokes: 3 }), ONE_MINUTE);
     assert.equal(stats.accuracy, 100);
   });
 
-  it('reports 0 accuracy when nothing was typed (0 of 0)', () => {
+  it('[SOLO-015] reports 0 accuracy when nothing was typed (0 of 0)', () => {
     const stats = computeStats(snapshot(), ONE_MINUTE);
     assert.equal(stats.accuracy, 0);
   });
@@ -286,13 +286,13 @@ describe('computeStats', () => {
     assert.equal(computeStats(snapshot({ duration: 15 }), ONE_MINUTE).duration, 15);
   });
 
-  it('reports zero wpm, not NaN or Infinity, when no time has elapsed', () => {
+  it('[SOLO-015] reports zero wpm, not NaN or Infinity, when no time has elapsed', () => {
     const stats = computeStats(snapshot({ results: ['correct'], totalKeystrokes: 1, correctKeystrokes: 1 }), 0);
     assert.equal(stats.wpm, 0);
     assert.equal(stats.rawWpm, 0);
   });
 
-  it('returns all zeros for an empty results array', () => {
+  it('[SOLO-015] returns all zeros for an empty results array', () => {
     const stats = computeStats(snapshot({ results: [] }), ONE_MINUTE);
     assert.deepEqual(stats, { wpm: 0, rawWpm: 0, accuracy: 0, correctChars: 0, incorrectChars: 0, duration: 30 });
   });

@@ -161,7 +161,7 @@ describe('a Race again whose ack times out', () => {
       assert.equal(app.get('state.phase'), 'finished');
     });
 
-    it('starts the countdown on race:countdown with the results hidden and focus on the typing input', async () => {
+    it('[RACE-052] starts the countdown on race:countdown with the results hidden and focus on the typing input', async () => {
       const { app, socket } = await timedOut();
       socket.fire('room:state', seatedRoom(true));
       socket.fire('race:countdown', COUNTDOWN);
@@ -197,7 +197,7 @@ describe('a Race again whose ack times out', () => {
   });
 
   describe("then room:state 'countdown' with this player not inRace", () => {
-    it('sits out: lobby view, and race:countdown is ignored', async () => {
+    it('[LOBBY-032] sits out: lobby view, and race:countdown is ignored', async () => {
       const { app, socket } = await timedOut();
       socket.fire('room:state', seatedRoom(false));
       assert.equal(app.get('state.phase'), 'waiting');
@@ -241,7 +241,7 @@ describe('a lobby deadline that moves', () => {
     assert.equal(app.get('state.mp.lobbyDeadline'), deadline - lobbyWarningMarginMs - 1000);
   });
 
-  it('shows the warning straight away when less than a minute is left', async () => {
+  it('[LOBBY-041] shows the warning straight away when less than a minute is left', async () => {
     const { app, socket } = await lobby();
     socket.fire('room:state', alone(30000));
     app.clock.advance(1);
@@ -401,7 +401,7 @@ describe('the app with no global Element', () => {
     assert.equal(get(app, 'isInteractiveTarget(document.getElementById("restart-inline"))'), false);
   });
 
-  it('still starts the solo test on the first typed character', () => {
+  it('[SOLO-002] still starts the solo test on the first typed character', () => {
     const app = load();
     assert.equal(get(app, 'state.phase'), 'idle');
     keydown(app, 'a', app.elements.get('hidden-input'));

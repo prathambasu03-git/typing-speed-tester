@@ -2,7 +2,7 @@
 
 - **Status:** Implemented
 - **ID prefix:** LOBBY
-- **Trace:** optional <!-- switch to required once existing tests are tagged -->
+- **Trace:** required
 - **Milestone:** M2
 - **Approved:** baseline, written from the shipped app on 2026-12-07
 - **Related:** `docs/PROTOCOL.md` (version M2 r2) §2, §3, §4, §7;
@@ -156,3 +156,4 @@ open the link in a second tab to try it.
 | Date | Change | Requirements |
 |---|---|---|
 | 2026-12-07 | Baseline spec written from M2 | LOBBY-001 to LOBBY-053 |
+| 2026-12-08 | Existing tests tagged with IDs (30/30 traced); Trace switched to required. Known test gaps: room, timeout and limiter caps are tested with small injected limits; the real defaults are checked only as constants | LOBBY-002, LOBBY-040, LOBBY-050 to LOBBY-053 |

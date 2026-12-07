@@ -34,7 +34,7 @@ async function finishedRoom(ctx) {
 
 /* ---------- Idle timeout after a race ---------- */
 
-test('a player who does not rematch gets IDLE_TIMEOUT before the server disconnects them', async (t) => {
+test('[LOBBY-034] a player who does not rematch gets IDLE_TIMEOUT before the server disconnects them', async (t) => {
   const ctx = await setup(t, { rematchTimeoutMs: REMATCH_MS });
   const [a, b] = await finishedRoom(ctx);
   const bGone = trackDisconnect(b);
@@ -74,7 +74,7 @@ test('a new player can join after the idle timeout and the host starts a countdo
   await c.waitFor('race:start');
 });
 
-test('when both players stay idle both are removed and the room is deleted', async (t) => {
+test('[LOBBY-034] when both players stay idle both are removed and the room is deleted', async (t) => {
   const store = createMemoryRoomStore();
   const ctx = await setup(t, { store, rematchTimeoutMs: REMATCH_MS });
   const [a, b] = await finishedRoom(ctx);
@@ -99,7 +99,7 @@ test('after both players went idle the old code is not found and a fresh create 
   assert.deepEqual(c.joinAck.room.players.map((p) => [p.slot, p.ready]), [[1, true]]);
 });
 
-test('a player who joined the finished room is not removed by the idle timeout and becomes host', async (t) => {
+test('[LOBBY-034] a player who joined the finished room is not removed by the idle timeout and becomes host', async (t) => {
   const ctx = await setup(t, { rematchTimeoutMs: 300 });
   const [a, b] = await finishedRoom(ctx);
   await b.close();
@@ -154,7 +154,7 @@ test('a repeated rematch while waiting after an idle timeout sends only the ack'
 
 /* ---------- Join timeout ---------- */
 
-test('a socket that never joins is disconnected after the join timeout with no event first', async (t) => {
+test('[RACE-045] a socket that never joins is disconnected after the join timeout with no event first', async (t) => {
   const ctx = await setup(t, { joinTimeoutMs: JOIN_MS });
   const a = await ctx.client();
   const started = performance.now();
@@ -210,7 +210,7 @@ function assertDefaultPassage(passage) {
   assert.ok(words.every((w) => w.length > 0), 'no empty words');
 }
 
-test('a pickPassage that throws falls back to a valid passage of words', async (t) => {
+test('[RACE-001] a pickPassage that throws falls back to a valid passage of words', async (t) => {
   t.mock.method(console, 'error', () => {});
   const ctx = await setup(t, {
     pickPassage: () => {
@@ -225,7 +225,7 @@ test('a pickPassage that throws falls back to a valid passage of words', async (
   assert.equal(a.pending('game:error').length, 0);
 });
 
-test('a pickPassage that returns an empty string falls back to a valid passage of words', async (t) => {
+test('[RACE-001] a pickPassage that returns an empty string falls back to a valid passage of words', async (t) => {
   t.mock.method(console, 'error', () => {});
   const ctx = await setup(t, { pickPassage: () => '' });
   const [a] = await ctx.lobby(2);

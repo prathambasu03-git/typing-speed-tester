@@ -141,3 +141,4 @@ WPM and accuracy score, with no account, no server and no install.
 | Date | Change | Requirements |
 |---|---|---|
 | 2026-12-07 | Baseline spec written from the shipped app | SOLO-001 to SOLO-053 |
+| 2026-12-08 | Existing tests tagged with IDs (8/32 traced). Known test gaps: no tests for script.js storage, theme, restart, input handling, timer end or results; SOLO-020 to SOLO-024 are the biggest gap. Trace stays optional | SOLO-020 to SOLO-024 |

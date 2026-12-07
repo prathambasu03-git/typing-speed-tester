@@ -33,7 +33,7 @@ const CASES = [
 ];
 
 for (const [remote, xff, hops, expected, sentence] of CASES) {
-  test(`getClientIp ${sentence}`, () => {
+  test(`[RACE-044] getClientIp ${sentence}`, () => {
     assert.equal(getClientIp(remote, xff, hops), expected);
   });
 }
@@ -103,12 +103,12 @@ const LIMITER_KEYS = [
 ];
 
 for (const [input, expected, sentence] of LIMITER_KEYS) {
-  test(`limiterKey ${sentence}`, () => {
+  test(`[LOBBY-052] limiterKey ${sentence}`, () => {
     assert.equal(limiterKey(input), expected);
   });
 }
 
-test('limiterKey gives two addresses in one /64 the same key and a neighbouring /64 another', () => {
+test('[LOBBY-052] limiterKey gives two addresses in one /64 the same key and a neighbouring /64 another', () => {
   assert.equal(limiterKey('2001:db8:1:2::1'), limiterKey('2001:db8:1:2:ffff::7'));
   assert.notEqual(limiterKey('2001:db8:1:2::1'), limiterKey('2001:db8:1:3::1'));
 });
@@ -117,6 +117,6 @@ test('limiterKey returns a non-IP string unchanged', () => {
   assert.equal(limiterKey('garbage'), 'garbage');
 });
 
-test('limiterKey of getClientIp keys a forwarded IPv6 client by /64', () => {
+test('[LOBBY-052] limiterKey of getClientIp keys a forwarded IPv6 client by /64', () => {
   assert.equal(limiterKey(getClientIp('10.0.0.1', '2001:DB8:1:2::9', 1)), '2001:db8:1:2::/64');
 });

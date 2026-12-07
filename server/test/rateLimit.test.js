@@ -29,13 +29,13 @@ test('refill with a clock that goes backwards adds nothing', () => {
   assert.equal(bucket.tokens, 1);
 });
 
-test('a new bucket allows 20 takes at once and refuses the 21st', () => {
+test('[RACE-041] a new bucket allows 20 takes at once and refuses the 21st', () => {
   const bucket = createBucket(20, 10, 0);
   for (let i = 0; i < 20; i += 1) assert.equal(takeToken(bucket, 0), true, `take ${i + 1}`);
   assert.equal(takeToken(bucket, 0), false);
 });
 
-test('an empty bucket allows one more take after 100 ms at 10 per second', () => {
+test('[RACE-041] an empty bucket allows one more take after 100 ms at 10 per second', () => {
   const bucket = createBucket(20, 10, 0);
   for (let i = 0; i < 20; i += 1) takeToken(bucket, 0);
   assert.equal(takeToken(bucket, 50), false);

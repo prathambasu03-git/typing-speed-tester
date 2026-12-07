@@ -14,7 +14,7 @@ function createLimit(extra = {}) {
   return createIpLimiter({ capacity: 3, refillPerSec: 0.05, ...extra });
 }
 
-test('three consumes pass, the fourth fails and one more passes 20 s later', () => {
+test('[LOBBY-050] three consumes pass, the fourth fails and one more passes 20 s later', () => {
   const limiter = createLimit();
   for (let i = 0; i < 3; i += 1) assert.equal(limiter.consume(IP, 0), true, `consume ${i + 1}`);
   assert.equal(limiter.consume(IP, 0), false);
@@ -53,7 +53,7 @@ test('IPs have independent buckets', () => {
   assert.equal(limiter.consume(OTHER, 0), true);
 });
 
-test('sweep removes buckets that have refilled to capacity and keeps the rest', () => {
+test('[LOBBY-053] sweep removes buckets that have refilled to capacity and keeps the rest', () => {
   const limiter = createLimit();
   limiter.consume(IP, 0); // needs 20 s to refill
   for (let i = 0; i < 3; i += 1) limiter.consume(OTHER, 0); // needs 60 s
@@ -72,7 +72,7 @@ test('a swept IP starts again with a full bucket', () => {
   assert.equal(limiter.consume(IP, 60000), false);
 });
 
-test('has and consume sweep lazily once the sweep interval has passed', () => {
+test('[LOBBY-053] has and consume sweep lazily once the sweep interval has passed', () => {
   const limiter = createLimit({ sweepIntervalMs: 1000 });
   limiter.consume(IP, 0);
   limiter.consume(OTHER, 0);
@@ -82,7 +82,7 @@ test('has and consume sweep lazily once the sweep interval has passed', () => {
   assert.equal(limiter.size(), 0);
 });
 
-test('with maxEntries 2 a third IP is allowed untracked when nothing can be swept', (t) => {
+test('[LOBBY-053] with maxEntries 2 a third IP is allowed untracked when nothing can be swept', (t) => {
   const warn = t.mock.method(console, 'warn', () => {});
   const limiter = createLimit({ maxEntries: 2 });
   limiter.consume(IP, 0);
@@ -122,7 +122,7 @@ test('the forced sweep interval defaults to IP_LIMIT_FORCED_SWEEP_MIN_MS of 1000
   assert.equal(require('../src/constants').IP_LIMIT_FORCED_SWEEP_MIN_MS, 1000);
 });
 
-test('a full table makes room for a new IP when a sweep frees an entry', (t) => {
+test('[LOBBY-053] a full table makes room for a new IP when a sweep frees an entry', (t) => {
   t.mock.method(console, 'warn', () => {});
   const limiter = createLimit({ maxEntries: 1 });
   limiter.consume(IP, 0);

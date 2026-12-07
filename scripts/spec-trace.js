@@ -30,15 +30,24 @@ function parseSpec(text, name) {
     const m = text.match(new RegExp('\\*\\*' + label + ':\\*\\*\\s*([^<\\n]+)'));
     return m ? m[1].trim() : '';
   };
+  // A requirement is its "- **ID**" line plus any indented continuation
+  // lines that follow it, so "(manual)" may sit on a wrapped line.
   const requirements = [];
+  let current = null;
   for (const line of text.split(/\r?\n/)) {
     const m = line.match(REQ_LINE);
-    if (!m) continue;
-    requirements.push({
-      id: m[2],
-      retired: Boolean(m[1]),
-      manual: /\(manual\)\s*$/.test(m[3]),
-    });
+    if (m) {
+      current = { id: m[2], retired: Boolean(m[1]), text: m[3] };
+      requirements.push(current);
+    } else if (current && /^\s+\S/.test(line) && !/^\s*[-*]\s/.test(line)) {
+      current.text += ' ' + line.trim();
+    } else {
+      current = null;
+    }
+  }
+  for (const r of requirements) {
+    r.manual = /\(manual\)(~~)?\s*$/.test(r.text);
+    delete r.text;
   }
   return {
     name,

@@ -32,25 +32,25 @@ function assertInitRan({ ctx, elements, document }) {
 }
 
 describe('script.js load without multiplayer.js', () => {
-  it('runs stats.js, words.js and script.js without throwing', () => {
+  it('[SOLO-052] runs stats.js, words.js and script.js without throwing', () => {
     const { error } = loadApp({ withMultiplayer: false });
     assert.equal(error, null, error && `script threw: ${error.name}: ${error.message}`);
   });
 
-  it('does not touch any multiplayer.js name at load time', () => {
+  it('[SOLO-052] does not touch any multiplayer.js name at load time', () => {
     const { error } = loadApp({ withMultiplayer: false });
     assert.ok(!(error instanceof Error && /MP_CONSTANTS|resolveServerUrl|isServerUsable|validate\w+|appendKey|errorMessage/.test(error.message)),
       error && `script threw: ${error.message}`);
     assert.equal(error, null);
   });
 
-  it('runs init() so the solo test is ready to type', () => {
+  it('[SOLO-052] runs init() so the solo test is ready to type', () => {
     const app = loadApp({ withMultiplayer: false });
     assert.equal(app.error, null, app.error && app.error.message);
     assertInitRan(app);
   });
 
-  it('keeps the mode switch hidden and multiplayer switched off', () => {
+  it('[SOLO-052] keeps the mode switch hidden and multiplayer switched off', () => {
     const app = loadApp({ withMultiplayer: false });
     assert.equal(app.error, null, app.error && app.error.message);
     assert.equal(app.elements.get('mode').hidden, true);
@@ -97,7 +97,7 @@ describe('the typing-server-url meta tag in index.html', () => {
 });
 
 describe('script.js server URL selection with multiplayer.js', () => {
-  it('uses the local server on an http localhost page and shows the mode switch', () => {
+  it('[RACE-031] uses the local server on an http localhost page and shows the mode switch', () => {
     const app = loadApp({ withMultiplayer: true, protocol: 'http:', hostname: 'localhost' });
     assert.equal(app.error, null, app.error && app.error.message);
     assert.equal(vm.runInContext('CONFIG.serverUrl', app.ctx), 'http://localhost:3000');
@@ -105,13 +105,13 @@ describe('script.js server URL selection with multiplayer.js', () => {
     assert.equal(app.elements.get('mode').hidden, false);
   });
 
-  it('uses the local server on a localhost page whatever the meta says', () => {
+  it('[RACE-031] uses the local server on a localhost page whatever the meta says', () => {
     const app = loadApp({ withMultiplayer: true, protocol: 'http:', hostname: 'localhost', metaContent: RENDER_URL });
     assert.equal(app.error, null, app.error && app.error.message);
     assert.equal(vm.runInContext('CONFIG.serverUrl', app.ctx), 'http://localhost:3000');
   });
 
-  it('switches multiplayer off on the https Pages site while the meta is the placeholder', () => {
+  it('[RACE-032] switches multiplayer off on the https Pages site while the meta is the placeholder', () => {
     const app = loadApp({
       withMultiplayer: true, protocol: 'https:', hostname: PAGES_HOST, metaContent: 'REPLACE_WITH_RENDER_URL',
     });
@@ -129,7 +129,7 @@ describe('script.js server URL selection with multiplayer.js', () => {
     assertInitRan(app);
   });
 
-  it('switches multiplayer off on a file: page even with a real server URL in the meta', () => {
+  it('[RACE-032] switches multiplayer off on a file: page even with a real server URL in the meta', () => {
     const app = loadApp({ withMultiplayer: true, protocol: 'file:', hostname: '', metaContent: RENDER_URL });
     assert.equal(app.error, null, app.error && app.error.message);
     assert.equal(vm.runInContext('MP_ENABLED', app.ctx), false);
@@ -137,13 +137,13 @@ describe('script.js server URL selection with multiplayer.js', () => {
     assert.equal(app.elements.get('mode').hidden, true);
   });
 
-  it('still runs solo init() on a file: page', () => {
+  it('[SOLO-050] still runs solo init() on a file: page', () => {
     const app = loadApp({ withMultiplayer: true, protocol: 'file:', hostname: '', metaContent: RENDER_URL });
     assert.equal(app.error, null, app.error && app.error.message);
     assertInitRan(app);
   });
 
-  it('uses the meta URL on an https page when it is a real https server', () => {
+  it('[RACE-031] uses the meta URL on an https page when it is a real https server', () => {
     const app = loadApp({ withMultiplayer: true, protocol: 'https:', hostname: PAGES_HOST, metaContent: RENDER_URL });
     assert.equal(app.error, null, app.error && app.error.message);
     assert.equal(vm.runInContext('CONFIG.serverUrl', app.ctx), RENDER_URL);
@@ -222,7 +222,7 @@ describe('pressing Multiplayer, then Create, with a remote server that does not 
     assert.equal(app.elements.get('race-status').textContent, 'Connecting to the multiplayer server…');
   });
 
-  it('starts connecting after a valid Join too', () => {
+  it('[LOBBY-003] starts connecting after a valid Join too', () => {
     const app = loadConnectingApp();
     app.press('multi');
     app.submitJoin('k7q-m2x');
@@ -248,7 +248,7 @@ describe('pressing Multiplayer, then Create, with a remote server that does not 
     assert.equal(app.elements.get('race-tracks').hidden, true);
   });
 
-  it('requests the Socket.io client from the game server once: the prefetch is reused by Create', () => {
+  it('[RACE-030] requests the Socket.io client from the game server once: the prefetch is reused by Create', () => {
     const app = loadConnectingApp();
     app.press('multi');
     assert.equal(app.scripts().length, 1, 'the prefetch starts at Multiplayer');
@@ -257,7 +257,7 @@ describe('pressing Multiplayer, then Create, with a remote server that does not 
     assert.equal(app.scripts()[0].src, `${RENDER_URL}/socket.io/socket.io.js`);
   });
 
-  it('does not show the waking message before wakeNoticeDelayMs has passed', () => {
+  it('[RACE-033] does not show the waking message before wakeNoticeDelayMs has passed', () => {
     const app = loadConnectingApp();
     app.create();
     app.clock.advance(app.get('MP_CONSTANTS.wakeNoticeDelayMs') - 1);
@@ -273,7 +273,7 @@ describe('pressing Multiplayer, then Create, with a remote server that does not 
     assert.equal(app.get('state.phase'), 'menu');
   });
 
-  it('shows WAKE_STATUS once wakeNoticeDelayMs has passed', () => {
+  it('[RACE-033] shows WAKE_STATUS once wakeNoticeDelayMs has passed', () => {
     const app = loadConnectingApp();
     app.create();
     app.clock.advance(app.get('MP_CONSTANTS.wakeNoticeDelayMs'));
@@ -281,7 +281,7 @@ describe('pressing Multiplayer, then Create, with a remote server that does not 
     assert.match(app.get('WAKE_STATUS'), /waking up the game server/i);
   });
 
-  it('times the waking message from the Create press, not from Multiplayer', () => {
+  it('[RACE-033] times the waking message from the Create press, not from Multiplayer', () => {
     const app = loadConnectingApp();
     app.press('multi');
     app.clock.advance(10000);
@@ -292,7 +292,7 @@ describe('pressing Multiplayer, then Create, with a remote server that does not 
     assert.equal(app.elements.get('race-status').textContent, app.get('WAKE_STATUS'));
   });
 
-  it('announces the waking message exactly once, even over a long wait', () => {
+  it('[RACE-033] announces the waking message exactly once, even over a long wait', () => {
     const app = loadConnectingApp();
     app.create();
     app.clock.advance(60000);
@@ -308,7 +308,7 @@ describe('pressing Multiplayer, then Create, with a remote server that does not 
     assert.equal(app.elements.get('race-panel').classList.contains('is-connecting'), true);
   });
 
-  it('does not fall back to solo before the 90 s budget runs out', async () => {
+  it('[RACE-034] does not fall back to solo before the 90 s budget runs out', async () => {
     const app = loadConnectingApp();
     app.create();
     app.clock.advance(app.get('MP_CONSTANTS.wakeTimeoutMs') - 5000);
@@ -317,7 +317,7 @@ describe('pressing Multiplayer, then Create, with a remote server that does not 
     assert.equal(app.elements.get('mp-error').hidden, true);
   });
 
-  it('falls back to solo with the UNREACHABLE alert once the 90 s budget runs out', async () => {
+  it('[RACE-034] falls back to solo with the UNREACHABLE alert once the 90 s budget runs out', async () => {
     const app = loadConnectingApp();
     app.create();
     app.clock.advance(app.get('MP_CONSTANTS.wakeTimeoutMs') + 1000);
@@ -328,7 +328,7 @@ describe('pressing Multiplayer, then Create, with a remote server that does not 
     assert.equal(mpError.textContent, app.get("errorMessage('UNREACHABLE')"));
   });
 
-  it('gives Create its full 90 s budget even when the prefetch started 10 s earlier', async () => {
+  it('[RACE-034] gives Create its full 90 s budget even when the prefetch started 10 s earlier', async () => {
     const app = loadConnectingApp();
     app.press('multi');
     app.clock.advance(10000);
@@ -363,7 +363,7 @@ describe('pressing Solo while the remote server is waking after Create', () => {
     assert.equal(app.elements.get('race-panel').classList.contains('is-connecting'), false);
   });
 
-  it('returns to solo mode', () => {
+  it('[RACE-033] returns to solo mode', () => {
     const app = wakeThenSolo();
     assert.equal(app.get('state.mode'), 'solo');
   });
@@ -428,7 +428,7 @@ describe('pressing Multiplayer, then Create, with the local server', () => {
     assert.notEqual(app.elements.get('race-status').textContent, app.get('WAKE_STATUS'));
   });
 
-  it('does not fall back to solo before the 5 s local budget runs out', async () => {
+  it('[RACE-034] does not fall back to solo before the 5 s local budget runs out', async () => {
     const app = loadConnectingApp(local);
     app.create();
     app.clock.advance(app.get('MP_CONSTANTS.localConnectTimeoutMs') - 1);
@@ -436,7 +436,7 @@ describe('pressing Multiplayer, then Create, with the local server', () => {
     assert.equal(app.get('state.mode'), 'multi');
   });
 
-  it('falls back to solo with the UNREACHABLE alert within the 5 s local budget', async () => {
+  it('[RACE-034] falls back to solo with the UNREACHABLE alert within the 5 s local budget', async () => {
     const app = loadConnectingApp(local);
     app.create();
     app.clock.advance(app.get('MP_CONSTANTS.localConnectTimeoutMs'));
@@ -458,7 +458,7 @@ const MP = require('../multiplayer.js');
 describe('opening the page with a valid #room= invite link', () => {
   const open = () => setupMp({ hash: '#room=k7qm2x' });
 
-  it('shows the #invite banner', () => assert.equal(open().el('invite').hidden, false));
+  it('[LOBBY-012] shows the #invite banner', () => assert.equal(open().el('invite').hidden, false));
   it('shows the canonical code in #invite-code', () => assert.equal(open().el('invite-code').textContent, 'K7QM2X'));
   it('spells the code in #invite-code-spelled', () => {
     assert.equal(open().el('invite-code-spelled').textContent, 'K 7 Q M 2 X');
@@ -467,11 +467,11 @@ describe('opening the page with a valid #room= invite link', () => {
     const app = open();
     assert.equal(app.document.activeElement, app.el('invite-join-btn'));
   });
-  it('appends no <script> to document.head before a user action', () => {
+  it('[LOBBY-012] appends no <script> to document.head before a user action', () => {
     const app = setupMp({ hash: '#room=k7qm2x', withIo: false });
     assert.equal(app.scripts().length, 0);
   });
-  it('opens no socket before a user action, even after a long wait', async () => {
+  it('[LOBBY-012] opens no socket before a user action, even after a long wait', async () => {
     const app = open();
     app.clock.advance(120000);
     await flush();
@@ -504,7 +504,7 @@ describe('opening the page with an invalid or unusable invite link', () => {
     assert.equal(app.elements.get('invite').hidden, true);
     assert.equal(app.document.activeElement, app.elements.get('hidden-input'));
   });
-  it('hides #invite without multiplayer.js, and solo still runs', () => {
+  it('[SOLO-052] hides #invite without multiplayer.js, and solo still runs', () => {
     const app = loadApp({ withMultiplayer: false, hash: '#room=K7QM2X' });
     assert.equal(app.error, null, app.error && app.error.message);
     assert.equal(app.elements.get('invite').hidden, true);
@@ -513,7 +513,7 @@ describe('opening the page with an invalid or unusable invite link', () => {
 });
 
 describe('the invite banner buttons', () => {
-  it('Join room on the banner goes straight to connecting with the invite code', async () => {
+  it('[LOBBY-012] Join room on the banner goes straight to connecting with the invite code', async () => {
     const app = setupMp({ hash: '#room=k7qm2x' });
     app.click('invite-join-btn');
     assert.equal(app.get('state.mode'), 'multi');
@@ -532,7 +532,7 @@ describe('the invite banner buttons', () => {
     assert.equal(app.history.calls.at(-1), PAGES_PATH);
     assert.equal(app.window.location.hash, '');
   });
-  it('Not now opens no connection', async () => {
+  it('[LOBBY-012] Not now opens no connection', async () => {
     const app = setupMp({ hash: '#room=k7qm2x' });
     app.click('invite-dismiss-btn');
     await flush();
@@ -545,7 +545,7 @@ describe('a hashchange to an invite link', () => {
     app.window.location.hash = hash;
     app.fireOn(app.window, 'hashchange', {});
   };
-  it('shows the banner in solo, with no request', async () => {
+  it('[LOBBY-012] shows the banner in solo, with no request', async () => {
     const app = setupMp({ withIo: false });
     assert.equal(app.el('invite').hidden, true);
     change(app, '#room=AAAAAA');
@@ -613,7 +613,7 @@ describe('pressing Multiplayer opens the menu', () => {
     app.press('multi');
     assert.equal(app.el('room-code-input').value, 'K7QM2X');
   });
-  it('appends exactly one script, the Socket.io prefetch from the game server', () => {
+  it('[RACE-030] appends exactly one script, the Socket.io prefetch from the game server', () => {
     const app = setupMp({ withIo: false });
     app.press('multi');
     const scripts = app.scripts();
@@ -639,7 +639,7 @@ describe('Join with a malformed code', () => {
     const event = app.submitJoin(value);
     return { app, event };
   }
-  it('shows #room-code-error with ROOM_CODE_FORMAT_MESSAGE', () => {
+  it('[LOBBY-004] shows #room-code-error with ROOM_CODE_FORMAT_MESSAGE', () => {
     const { app } = badJoin();
     assert.equal(app.el('room-code-error').hidden, false);
     assert.equal(app.el('room-code-error').textContent, MP.ROOM_CODE_FORMAT_MESSAGE);
@@ -654,7 +654,7 @@ describe('Join with a malformed code', () => {
   });
   it('keeps what was typed in the input', () => assert.equal(badJoin('k7q').app.el('room-code-input').value, 'k7q'));
   it('prevents the form submission', () => assert.equal(badJoin().event.defaultPrevented, true));
-  it('attempts no socket and appends no new script', async () => {
+  it('[LOBBY-004] attempts no socket and appends no new script', async () => {
     const { app } = badJoin();
     await flush();
     app.clock.advance(10000);
@@ -721,7 +721,7 @@ describe('the keydown guard (isTextEntryTarget)', () => {
     assert.equal(app.keydown('a', field).defaultPrevented, false);
     assert.equal(app.get('state.phase'), 'idle');
   });
-  it('still starts the solo test for a key typed in the typing input', () => {
+  it('[SOLO-002] still starts the solo test for a key typed in the typing input', () => {
     const app = setupMp();
     const event = app.keydown('a', app.el('hidden-input'));
     assert.equal(event.defaultPrevented, true);
@@ -733,7 +733,7 @@ describe('the keydown guard (isTextEntryTarget)', () => {
     app.keydown('a', app.document.body);
     assert.equal(app.get('state.phase'), 'running');
   });
-  it('still starts the solo test without multiplayer.js', () => {
+  it('[SOLO-052] still starts the solo test without multiplayer.js', () => {
     const app = loadApp({ withMultiplayer: false });
     assert.equal(app.error, null, app.error && app.error.message);
     const event = { key: 'a', target: app.elements.get('hidden-input'), metaKey: false, ctrlKey: false, altKey: false,

@@ -154,3 +154,4 @@ decides every score.
 | Date | Change | Requirements |
 |---|---|---|
 | 2026-12-07 | Baseline spec written from M1 and the Render deploy | RACE-001 to RACE-052 |
+| 2026-12-08 | Existing tests tagged with IDs (28/33 traced). Known test gaps: RACE-002 tagged but the 200 ms update interval is untested; RACE-006 tagged but only one leaver is tested, not several; RACE-013 tagged but the accuracy cap of 100 is untested; RACE-023 untagged because the fallback to solo is untested. Trace stays optional | RACE-002, RACE-006, RACE-013, RACE-023 |

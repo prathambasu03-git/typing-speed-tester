@@ -47,7 +47,7 @@ describe('creating a room', () => {
     assert.equal(app.el('room-actions').hidden, false);
   });
 
-  it('shows the code, its spelled-out twin and the invite link', async () => {
+  it('[LOBBY-010] shows the code, its spelled-out twin and the invite link', async () => {
     const app = setupMp();
     await createRoom(app);
     assert.equal(app.el('room-code').textContent, 'K7QM2X');
@@ -55,7 +55,7 @@ describe('creating a room', () => {
     assert.equal(app.el('room-link').value, LINK);
   });
 
-  it('puts the invite link in the address bar', async () => {
+  it('[LOBBY-013] puts the invite link in the address bar', async () => {
     const app = setupMp();
     await createRoom(app);
     assert.equal(app.history.calls.at(-1), LINK);
@@ -82,7 +82,7 @@ describe('creating a room', () => {
       ['Room K 7 Q M 2 X created. Share the invite link. You can start the race when another player joins.']);
   });
 
-  it('shows Start race to the host, aria-disabled, with the "one more player" hint', async () => {
+  it('[LOBBY-021] shows Start race to the host, aria-disabled, with the "one more player" hint', async () => {
     const app = setupMp();
     await createRoom(app);
     const start = app.el('start-btn');
@@ -100,13 +100,13 @@ describe('creating a room', () => {
     assert.equal(app.el('race-status').textContent, 'Share the code or link so others can join.');
   });
 
-  it('lists the host as "You (host)"', async () => {
+  it('[LOBBY-020] lists the host as "You (host)"', async () => {
     const app = setupMp();
     await createRoom(app);
     assert.deepEqual(trackNames(app), ['You (host)']);
   });
 
-  it('pressing the disabled Start announces the hint and sends nothing', async () => {
+  it('[LOBBY-021] pressing the disabled Start announces the hint and sends nothing', async () => {
     const app = setupMp();
     const socket = await createRoom(app);
     app.settle();
@@ -129,7 +129,7 @@ describe('a second player joining the lobby', () => {
     return { app, socket, said: app.spokenSince(before) };
   }
 
-  it('enables Start race (no aria-disabled) and hides the hint', async () => {
+  it('[LOBBY-021] enables Start race (no aria-disabled) and hides the hint', async () => {
     const { app } = await hostWithTwo();
     assert.equal(app.el('start-btn').getAttribute('aria-disabled'), null);
     assert.equal(app.el('start-hint').hidden, true);
@@ -167,7 +167,7 @@ describe('a second player joining the lobby', () => {
     assert.equal(app.document.activeElement, app.el('leave-room-btn'));
   });
 
-  it('ignores an invalid snapshot (hostId not among the players)', async () => {
+  it('[RACE-047] ignores an invalid snapshot (hostId not among the players)', async () => {
     const { app, socket } = await hostWithTwo();
     socket.fire('room:state', room('waiting', [P('a', 1)], 'zzz'));
     assert.deepEqual(trackNames(app), ['You (host)', 'Player 2']);
@@ -211,7 +211,7 @@ describe('the host starting the race', () => {
     assert.equal(socket.count('room:start'), 1);
   });
 
-  it('enters the countdown on race:countdown, hides the room info and focuses the typing input', async () => {
+  it('[RACE-052] enters the countdown on race:countdown, hides the room info and focuses the typing input', async () => {
     const { app, socket } = await started();
     socket.last('room:start').cb(null, { ok: true });
     socket.fire('room:state', room('countdown', [P('a', 1, { inRace: true }), P('b', 2, { inRace: true })], 'a'));
@@ -257,7 +257,7 @@ describe('the host starting the race', () => {
 /* ---------- Joining, and entry errors ---------- */
 
 describe('joining a room', () => {
-  it('sends room:join with the normalised code', async () => {
+  it('[LOBBY-003] sends room:join with the normalised code', async () => {
     const app = setupMp();
     app.press('multi');
     app.submitJoin(' k7q-m2x ');
@@ -282,7 +282,7 @@ describe('joining a room', () => {
     assert.deepEqual(app.spokenSince(before), ['Joined room K 7 Q M 2 X. Waiting for the host to start the race.']);
   });
 
-  it('hides Start race from a player who is not the host', async () => {
+  it('[LOBBY-021] hides Start race from a player who is not the host', async () => {
     const app = setupMp();
     await joinRoom(app, room('waiting', [P('a', 1), P('b', 2)], 'a'), 'b');
     assert.equal(app.el('start-btn').hidden, true);
@@ -291,7 +291,7 @@ describe('joining a room', () => {
     assert.deepEqual(trackNames(app), ['Player 1 (host)', 'You']);
   });
 
-  it('tells a player who joins after a race that they race in the next one', async () => {
+  it('[LOBBY-008] tells a player who joins after a race that they race in the next one', async () => {
     const app = setupMp();
     app.press('multi');
     app.submitJoin('K7QM2X');
@@ -325,7 +325,7 @@ describe('a join that fails with ROOM_FULL', () => {
     assert.equal(app.get('state.phase'), 'menu');
     assert.equal(app.el('mp-menu').hidden, false);
   });
-  it('shows the ROOM_FULL text inline under the code input', async () => {
+  it('[LOBBY-006] shows the ROOM_FULL text inline under the code input', async () => {
     const { app } = await full();
     assert.equal(app.el('room-code-error').hidden, false);
     assert.equal(app.el('room-code-error').textContent,
@@ -355,7 +355,7 @@ describe('a join that fails with ROOM_FULL', () => {
 
 describe('other entry errors', () => {
   for (const code of ['BAD_CODE', 'ROOM_NOT_FOUND', 'RACE_IN_PROGRESS']) {
-    it(`shows ${code} inline under the code input and stays in the menu`, async () => {
+    it(`[LOBBY-005] shows ${code} inline under the code input and stays in the menu`, async () => {
       const app = setupMp();
       app.press('multi');
       app.submitJoin('K7QM2X');
@@ -432,23 +432,23 @@ describe('a host change in the lobby', () => {
     return { app, socket, said: app.spokenSince(before) };
   }
 
-  it('tells the new host in one announcement that the old host left and they can start', async () => {
+  it('[LOBBY-024] tells the new host in one announcement that the old host left and they can start', async () => {
     const { said } = await asPlayer('b');
     assert.deepEqual(said, ['Player 1 left the room. You are now the host. You can start the race.']);
   });
-  it('tells the others who the new host is', async () => {
+  it('[LOBBY-024] tells the others who the new host is', async () => {
     const { said } = await asPlayer('c');
     assert.deepEqual(said, ['Player 1 left the room. Player 2 is now the host.']);
   });
-  it('does not move focus for the new host', async () => {
+  it('[LOBBY-024] does not move focus for the new host', async () => {
     const { app } = await asPlayer('b');
     assert.equal(app.document.activeElement, app.el('leave-room-btn'));
   });
-  it('does not move focus for the others', async () => {
+  it('[LOBBY-024] does not move focus for the others', async () => {
     const { app } = await asPlayer('c');
     assert.equal(app.document.activeElement, app.el('leave-room-btn'));
   });
-  it('shows the new host an enabled Start race', async () => {
+  it('[LOBBY-024] shows the new host an enabled Start race', async () => {
     const { app } = await asPlayer('b');
     assert.equal(app.el('start-btn').hidden, false);
     assert.equal(app.el('start-btn').getAttribute('aria-disabled'), null);
@@ -457,7 +457,7 @@ describe('a host change in the lobby', () => {
     const { app } = await asPlayer('c');
     assert.deepEqual(trackNames(app), ['Player 2 (host)', 'You']);
   });
-  it('tells a new host left alone to wait for one more player', async () => {
+  it('[LOBBY-024] tells a new host left alone to wait for one more player', async () => {
     const app = setupMp();
     const socket = await joinRoom(app, room('waiting', [P('a', 1), P('b', 2)], 'a'), 'b');
     app.settle();
@@ -471,7 +471,7 @@ describe('a host change in the lobby', () => {
 });
 
 describe('a host change during the race', () => {
-  it('tells only the new host, with no next step, and moves "(host)"', async () => {
+  it('[LOBBY-024] tells only the new host, with no next step, and moves "(host)"', async () => {
     const app = setupMp();
     const socket = await joinRoom(app, room('waiting', [P('a', 1), P('b', 2), P('c', 3)], 'a'), 'b');
     const racers = (hostId, aConnected = true) => room('racing', [
@@ -508,7 +508,7 @@ describe('sitting out a race the host started without you', () => {
     return { app, socket, before };
   }
 
-  it("moves to the lobby view (phase 'waiting') and hides the results", async () => {
+  it("[LOBBY-032] moves to the lobby view (phase 'waiting') and hides the results", async () => {
     const { app } = await satOut();
     assert.equal(app.get('state.phase'), 'waiting');
     assert.equal(app.el('results').hidden, true);
@@ -518,7 +518,7 @@ describe('sitting out a race the host started without you', () => {
     const { app } = await satOut();
     assert.equal(app.document.activeElement, app.el('race-title'));
   });
-  it('announces SIT_OUT_MESSAGE once and shows it in the status line', async () => {
+  it('[LOBBY-032] announces SIT_OUT_MESSAGE once and shows it in the status line', async () => {
     const { app, before } = await satOut();
     app.settle();
     assert.deepEqual(app.spokenSince(before), [MP.SIT_OUT_MESSAGE]);
@@ -530,7 +530,7 @@ describe('sitting out a race the host started without you', () => {
     const metas = app.el('race-tracks').children.map((li) => li.children[2].textContent);
     assert.deepEqual(metas, ['racing', 'racing', 'sitting out']);
   });
-  it('ignores race:countdown, race:start, race:update, player:finish and race:end', async () => {
+  it('[LOBBY-032] ignores race:countdown, race:start, race:update, player:finish and race:end', async () => {
     const { app, socket } = await satOut();
     socket.fire('race:countdown', { passage: PASSAGE, startsInMs: 3000, raceTimeLimitMs: 120000 });
     assert.equal(app.get('state.phase'), 'waiting');
@@ -558,7 +558,7 @@ describe('sitting out a race the host started without you', () => {
     assert.equal(app.get('state.phase'), 'waiting');
     assert.equal(app.el('race-status').textContent, MP.SIT_OUT_MESSAGE);
   });
-  it('races in the next one: back to waiting, then a countdown with inRace true', async () => {
+  it('[LOBBY-032] races in the next one: back to waiting, then a countdown with inRace true', async () => {
     const { app, socket } = await satOut();
     socket.fire('room:state', room('finished', [
       P('a', 1, { inRace: true, ready: false }), P('b', 2, { inRace: true, ready: false }), P('c', 3, { ready: true }),
@@ -589,7 +589,7 @@ describe('Race again', () => {
     app.click('restart-btn');
     assert.equal(socket.last('race:rematch').timeoutMs, MP.MP_CONSTANTS.ackTimeoutMs);
   });
-  it('moves the host to the lobby view, focuses #race-title, and says why Start waits', async () => {
+  it('[LOBBY-030][LOBBY-031] moves the host to the lobby view, focuses #race-title, and says why Start waits', async () => {
     const { app, socket } = await onResults('a');
     app.click('restart-btn');
     const before = app.spoken.length;
@@ -604,7 +604,7 @@ describe('Race again', () => {
     assert.deepEqual(app.spokenSince(before), ['Back in the room. Waiting for at least one more player to press Race again.']);
     assert.equal(app.el('start-btn').getAttribute('aria-disabled'), 'true');
   });
-  it('tells the host they can start when the other player is already back', async () => {
+  it('[LOBBY-031] tells the host they can start when the other player is already back', async () => {
     const { app, socket } = await onResults('a');
     app.click('restart-btn');
     const before = app.spoken.length;
@@ -615,7 +615,7 @@ describe('Race again', () => {
     assert.deepEqual(app.spokenSince(before), ['Back in the room. You can start the race.']);
     assert.equal(app.el('start-btn').getAttribute('aria-disabled'), null);
   });
-  it('tells a non-host to wait for the host', async () => {
+  it('[LOBBY-030] tells a non-host to wait for the host', async () => {
     const { app, socket } = await onResults('b');
     app.click('restart-btn');
     const before = app.spoken.length;
@@ -642,7 +642,7 @@ describe('Race again', () => {
 describe('the lobby warning', () => {
   const warnAt = 600000 - MP.MP_CONSTANTS.lobbyWarningMs - MP.MP_CONSTANTS.lobbyWarningMarginMs;
 
-  it('does not show before lobbyDeadline - lobbyWarningMs - lobbyWarningMarginMs', async () => {
+  it('[LOBBY-041] does not show before lobbyDeadline - lobbyWarningMs - lobbyWarningMarginMs', async () => {
     const app = setupMp();
     await createRoom(app);
     app.clock.advance(warnAt - 1);
@@ -650,7 +650,7 @@ describe('the lobby warning', () => {
     assert.ok(!app.spoken.includes(LOBBY_WARNING));
   });
 
-  it('shows Stay in room and appends LOBBY_WARNING to the status line at that time', async () => {
+  it('[LOBBY-041] shows Stay in room and appends LOBBY_WARNING to the status line at that time', async () => {
     const app = setupMp();
     await createRoom(app);
     app.clock.advance(warnAt);
@@ -658,7 +658,7 @@ describe('the lobby warning', () => {
     assert.equal(app.el('race-status').textContent, `Share the code or link so others can join. ${LOBBY_WARNING}`);
   });
 
-  it('announces the warning exactly once', async () => {
+  it('[LOBBY-041] announces the warning exactly once', async () => {
     const app = setupMp();
     await createRoom(app);
     app.clock.advance(warnAt + 50000);
@@ -709,7 +709,7 @@ describe('Stay in room', () => {
     return { app, socket };
   }
 
-  it('sends room:extend with ackTimeoutMs and marks the button aria-disabled', async () => {
+  it('[LOBBY-041] sends room:extend with ackTimeoutMs and marks the button aria-disabled', async () => {
     const { app, socket } = await warned();
     const extend = socket.last('room:extend');
     assert.deepEqual(copy(extend.payload), {});
@@ -721,7 +721,7 @@ describe('Stay in room', () => {
     app.click('extend-btn');
     assert.equal(socket.count('room:extend'), 1);
   });
-  it('on success hides the warning, moves focus off the hidden button and announces the minutes', async () => {
+  it('[LOBBY-041] on success hides the warning, moves focus off the hidden button and announces the minutes', async () => {
     const { app, socket } = await warned();
     const before = app.spoken.length;
     socket.last('room:extend').cb(null, { ok: true, room: room('waiting', [P('a', 1)], 'a') });
@@ -731,7 +731,7 @@ describe('Stay in room', () => {
     assert.equal(app.el('race-status').textContent, 'Share the code or link so others can join.');
     assert.deepEqual(app.spokenSince(before), ['The room stays open for 10 more minutes.']);
   });
-  it('warns again before the new deadline', async () => {
+  it('[LOBBY-041] warns again before the new deadline', async () => {
     const { app, socket } = await warned();
     socket.last('room:extend').cb(null, { ok: true, room: room('waiting', [P('a', 1)], 'a') });
     app.clock.advance(600000 - 63000);
@@ -758,12 +758,12 @@ describe('the room closing (ROOM_EXPIRED)', () => {
     socket.fire('disconnect');
     return { app, socket };
   }
-  it('goes back to solo', async () => {
+  it('[LOBBY-040] goes back to solo', async () => {
     const { app } = await expired();
     assert.equal(app.get('state.mode'), 'solo');
     assert.equal(app.el('race-panel').hidden, true);
   });
-  it('shows the ROOM_EXPIRED text in #mp-error', async () => {
+  it('[LOBBY-040] shows the ROOM_EXPIRED text in #mp-error', async () => {
     const { app } = await expired();
     assert.equal(app.el('mp-error').hidden, false);
     assert.equal(app.el('mp-error').textContent, MP.errorMessage('ROOM_EXPIRED'));
@@ -801,7 +801,7 @@ describe('Leave room', () => {
 /* ---------- Copy invite link ---------- */
 
 describe('Copy invite link', () => {
-  it('writes the link with the clipboard API and reports it', async () => {
+  it('[LOBBY-010] writes the link with the clipboard API and reports it', async () => {
     const written = [];
     const app = setupMp({ navigator: { clipboard: { writeText: async (text) => { written.push(text); } } } });
     await createRoom(app);
@@ -816,7 +816,7 @@ describe('Copy invite link', () => {
     assert.equal(app.document.activeElement, app.el('copy-link-btn'), 'focus stays on the button');
   });
 
-  it('falls back to selecting the field when there is no clipboard API', async () => {
+  it('[LOBBY-011] falls back to selecting the field when there is no clipboard API', async () => {
     const app = setupMp();
     await createRoom(app);
     app.settle();
@@ -829,7 +829,7 @@ describe('Copy invite link', () => {
     assert.deepEqual(app.spokenSince(before), [COPY_FALLBACK_TEXT]);
   });
 
-  it('falls back when the clipboard write is refused', async () => {
+  it('[LOBBY-011] falls back when the clipboard write is refused', async () => {
     const app = setupMp({ navigator: { clipboard: { writeText: () => Promise.reject(new Error('denied')) } } });
     await createRoom(app);
     app.click('copy-link-btn');
@@ -838,7 +838,7 @@ describe('Copy invite link', () => {
     assert.equal(app.el('copy-status').textContent, COPY_FALLBACK_TEXT);
   });
 
-  it('falls back without calling the clipboard on an insecure page', async () => {
+  it('[LOBBY-011] falls back without calling the clipboard on an insecure page', async () => {
     let calls = 0;
     const app = setupMp({
       isSecureContext: false,
@@ -866,19 +866,19 @@ describe('Copy invite link', () => {
 /* ---------- The solo tip ---------- */
 
 describe('#solo-tip', () => {
-  it('shows SOLO_TIP while the host is alone in a waiting room', async () => {
+  it('[LOBBY-014] shows SOLO_TIP while the host is alone in a waiting room', async () => {
     const app = setupMp();
     await createRoom(app);
     assert.equal(app.el('solo-tip').hidden, false);
     assert.equal(app.el('solo-tip').textContent, MP.SOLO_TIP);
   });
-  it('hides once a second player joins', async () => {
+  it('[LOBBY-014] hides once a second player joins', async () => {
     const app = setupMp();
     const socket = await createRoom(app);
     socket.fire('room:state', room('waiting', [P('a', 1), P('b', 2)], 'a'));
     assert.equal(app.el('solo-tip').hidden, true);
   });
-  it('shows again when the other player leaves', async () => {
+  it('[LOBBY-014] shows again when the other player leaves', async () => {
     const app = setupMp();
     const socket = await createRoom(app);
     socket.fire('room:state', room('waiting', [P('a', 1), P('b', 2)], 'a'));
