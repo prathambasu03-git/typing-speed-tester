@@ -120,7 +120,8 @@ open the link in a second tab to try it.
 ## 4. Non-goals
 
 - Quick match, public room lists, spectators.
-- Nicknames, avatars, chat.
+- Avatars, chat. (Nicknames were a non-goal here; spec 004 adds display
+  names.)
 - Kicking players, handing over the host by choice, room settings.
 - Rejoining after a dropped connection; rooms surviving a restart.
 
@@ -157,3 +158,4 @@ open the link in a second tab to try it.
 |---|---|---|
 | 2026-12-07 | Baseline spec written from M2 | LOBBY-001 to LOBBY-053 |
 | 2026-12-08 | Existing tests tagged with IDs (30/30 traced); Trace switched to required. Known test gaps: room, timeout and limiter caps are tested with small injected limits; the real defaults are checked only as constants | LOBBY-002, LOBBY-040, LOBBY-050 to LOBBY-053 |
+| 2026-12-10 | The "Nicknames" non-goal is lifted by spec 004 (approved 2026-12-10): display names are added there (RESULTS-010 to RESULTS-021), not here. No LOBBY requirement changes. Avatars and chat stay non-goals | none |

@@ -11,8 +11,13 @@
  * Usage (from the repo root):
  *   node scripts/spec-trace.js            report only, always exits 0
  *   node scripts/spec-trace.js --strict   exit 1 if a spec with
+ *                                         "Status: Implemented" and
  *                                         "Trace: required" has an untested
- *                                         active requirement
+ *                                         active requirement, or if any
+ *                                         requirement ID is duplicated
+ *
+ * Specs that are Draft, Approved or In progress are reported but not
+ * enforced: their tests are written while the feature is built.
  *
  * Only Node built-ins are used, so it runs with no install.
  */
@@ -101,6 +106,11 @@ function loadSpecs(root) {
     });
 }
 
+/** Whether --strict enforces a spec's coverage: Implemented and required. */
+function isEnforced(spec) {
+  return spec.trace === 'required' && /^implemented\b/i.test(spec.status);
+}
+
 /** Combine specs and test IDs into a per-spec coverage report. */
 function buildReport(specs, testIds) {
   const seen = new Map();
@@ -115,7 +125,7 @@ function buildReport(specs, testIds) {
     const covered = auto.filter((r) => testIds.has(r.id)).map((r) => r.id);
     const missing = auto.filter((r) => !testIds.has(r.id)).map((r) => r.id);
     const manual = active.filter((r) => r.manual).map((r) => r.id);
-    return { ...spec, covered, missing, manual };
+    return { ...spec, covered, missing, manual, enforced: isEnforced(spec) };
   });
   return { report, duplicates };
 }
@@ -133,11 +143,12 @@ function main(argv = process.argv.slice(2), root = process.cwd()) {
   for (const s of report) {
     const total = s.covered.length + s.missing.length;
     const pct = total ? Math.round((s.covered.length / total) * 100) : 100;
-    console.log(`\n${s.name}  [${s.status}, trace: ${s.trace}]`);
+    const note = s.trace === 'required' && !s.enforced ? ', not enforced until Implemented' : '';
+    console.log(`\n${s.name}  [${s.status}, trace: ${s.trace}${note}]`);
     console.log(`  tested: ${s.covered.length}/${total} (${pct}%)` +
       (s.manual.length ? `, manual: ${s.manual.length}` : ''));
     if (s.missing.length) console.log(`  untested: ${s.missing.join(', ')}`);
-    if (s.trace === 'required' && s.missing.length) failed = true;
+    if (s.enforced && s.missing.length) failed = true;
   }
   if (duplicates.length) {
     console.log(`\nDuplicate requirement IDs: ${duplicates.join('; ')}`);
@@ -154,4 +165,4 @@ function main(argv = process.argv.slice(2), root = process.cwd()) {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { parseSpec, collectTestIds, loadSpecs, buildReport, main };
+module.exports = { parseSpec, collectTestIds, loadSpecs, buildReport, isEnforced, main };

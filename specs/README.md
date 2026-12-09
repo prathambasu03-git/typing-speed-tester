@@ -29,10 +29,11 @@ specs/
   001-solo-typing-test/      SOLO-*   (implemented, baseline)
   002-multiplayer-race/      RACE-*   (implemented, baseline: M1 + deploy)
   003-lobby-room-codes/      LOBBY-*  (implemented, baseline: M2)
+  004-saved-results-leaderboard/  RESULTS-*  (approved: M4)
 ```
 
-The next feature (M3, anti-cheat) starts as `004-anti-cheat/` from the
-template.
+M3 (server-side anti-cheat) has no spec yet. It takes the next free number
+when it is written; spec 004 lists the gaps it should close (Non-goals).
 
 Folders are numbered in the order features were started. The prefix in
 capitals is the requirement ID prefix for that feature and is never reused.
@@ -59,10 +60,14 @@ capitals is the requirement ID prefix for that feature and is never reused.
 5. **Build.** Builders implement `PLAN.md`. Testers write tests that name the
    requirement IDs they prove (see Traceability). Reviewers check the code
    against the requirements, not only against the plan.
-6. **Verify.** `node scripts/spec-trace.js --strict` passes, both test suites
-   pass, and the lead walks through the spec's **Acceptance checks** by hand.
-7. **Close.** The lead sets `Status: Implemented`, copies `PLAN.md` to
-   `specs/NNN-name/plan.md`, and the `docs-writer` updates `README.md`.
+6. **Verify.** Both test suites pass, the spec's line in the
+   `node scripts/spec-trace.js` report shows every automatable requirement
+   tested, and the lead walks through the spec's **Acceptance checks** by
+   hand.
+7. **Close.** The lead sets `Status: Implemented`, confirms that
+   `node scripts/spec-trace.js --strict` now passes (from this point it
+   enforces the spec), copies `PLAN.md` to `specs/NNN-name/plan.md`, and the
+   `docs-writer` updates `README.md`.
 
 ### Changing behaviour later
 
@@ -108,11 +113,17 @@ which requirements have tests:
 
 ```bash
 node scripts/spec-trace.js            # report only
-node scripts/spec-trace.js --strict   # exit 1 if a required requirement has no test
+node scripts/spec-trace.js --strict   # exit 1 if an Implemented, required spec has a gap
 ```
 
 Each spec has a `Trace:` line. `required` (the default for new specs) means
-`--strict` fails while any of its active requirements is untested.
+`--strict` fails while any of its active requirements is untested, **once
+the spec's status is `Implemented`**. Specs that are `Draft`, `Approved` or
+`In progress` are reported (marked "not enforced until Implemented") but
+never fail `--strict`, because their tests are written while the feature is
+built. This keeps CI green while a new spec is committed ahead of its code.
+Duplicate requirement IDs fail `--strict` in every spec, whatever its
+status.
 `optional` is used for the baseline specs until their existing tests have
 been tagged; switch each to `required` once its report shows full coverage.
 
